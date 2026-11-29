@@ -7,7 +7,15 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/sessao', (r) =>
     r.fulfill({
       contentType: 'application/json',
-      body: JSON.stringify({ usuario: 'emily.santos', perfil: 'atendente', admin: false, gestor: false, aviso: null, novidades: { sugestoes: [] }, avatar: null }),
+      body: JSON.stringify({
+        usuario: 'emily.santos',
+        perfil: 'atendente',
+        admin: false,
+        gestor: false,
+        aviso: null,
+        novidades: { sugestoes: [] },
+        avatar: null,
+      }),
     }),
   );
   await page.route('**/api/perfil/avatar', (r) => {

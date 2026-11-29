@@ -272,8 +272,7 @@ test('atendente envia sugestão; gestor atende e o autor recebe o feedback no lo
 test('avatar do perfil: salva um preset/foto, valida e remove', async ({ page }) => {
   const URL_BASE = 'http://localhost:8788';
   await entrar(page, 'admin.teste', 'senha-admin-teste');
-  const PNG =
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   // salva
   let r = await page.request.post('/api/perfil/avatar', { data: { avatar: PNG }, headers: { origin: URL_BASE } });
   expect(r.status()).toBe(200);

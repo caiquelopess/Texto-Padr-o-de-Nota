@@ -1088,3 +1088,16 @@
       .sessao-usuario:hover .avatar-iniciais { transform: scale(1.06); }
       @keyframes selo-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
     }
+
+    /* === RODAPÉ DO SITE (créditos) === */
+    .site-rodape { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin: 28px 0 0; padding: 18px 28px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    .site-rodape-cred b, .site-rodape-cred strong { color: var(--text); font-weight: 600; }
+    .site-rodape-logos { display: flex; align-items: center; gap: 14px; flex: none; }
+    .site-rodape-logos img { height: 22px; width: auto; display: block; }
+    .site-rodape .rodape-sep { width: 1px; height: 18px; background: var(--border); display: inline-block; }
+    .rodape-creditos { position: relative; cursor: help; border-bottom: 1px dotted var(--border-strong, var(--border)); }
+    .rodape-tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 2200; width: max-content; max-width: 260px; padding: 10px 12px; border-radius: 10px; background: var(--card-bg, #fff); color: var(--text); border: 1px solid var(--border); box-shadow: 0 14px 34px -14px rgba(0,0,0,.45); font-size: 12px; line-height: 1.7; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 150ms var(--ease), transform 150ms var(--ease); pointer-events: none; }
+    .rodape-tip b { display: block; margin: 0 0 4px; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .rodape-creditos:hover .rodape-tip, .rodape-creditos:focus .rodape-tip, .rodape-creditos:focus-within .rodape-tip { opacity: 1; visibility: visible; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .rodape-tip { transition: none; } }
+    @media (max-width: 640px) { .site-rodape { flex-direction: column; align-items: flex-start; padding: 16px 20px; } }

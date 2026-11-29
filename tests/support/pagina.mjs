@@ -8,6 +8,8 @@ export const test = base.extend({
     await page.route(/^https:\/\//, (r) => r.abort());
     await page.goto('./');
     await page.waitForFunction(() => typeof window.trocarAba === 'function');
+    // espera o esqueleto de carregamento sair (interface revelada), como um usuário real
+    await page.waitForFunction(() => !document.getElementById('app_carregando'));
     await use(page);
     expect(erros, 'erros de JavaScript na página').toEqual([]);
   },

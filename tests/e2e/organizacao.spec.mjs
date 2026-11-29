@@ -63,8 +63,8 @@ test('celular: menu do perfil e temas abrem como folha com todos os itens visív
   await page.reload();
   await page.click('#btn_usuario');
   const itens = page.locator('.menu-usuario-lista .tema-opcao');
-  await expect(itens).toHaveCount(5);
-  for (let i = 0; i < 5; i++) await expect(itens.nth(i)).toBeInViewport({ ratio: 1 });
+  await expect(itens).toHaveCount(6);
+  for (let i = 0; i < 6; i++) await expect(itens.nth(i)).toBeInViewport({ ratio: 1 });
   await page.click('#btn_usuario_tema');
   const temas = page.locator('#tema_menu .tema-opcao');
   await expect(temas).toHaveCount(5);

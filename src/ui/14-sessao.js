@@ -31,7 +31,9 @@
         botao.title = 'Usuário conectado';
         var ini = document.createElement('span');
         ini.className = 'avatar-iniciais';
-        ini.textContent = s.usuario.split('.').map(function(p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
+        _sessaoInfo = s;
+        _avatarTopo = ini;
+        pintarAvatarTopo();
         var nome = document.createElement('span');
         nome.className = 'menu-usuario-nome';
         nome.textContent = s.usuario;
@@ -78,6 +80,14 @@
         itemSug.textContent = 'Enviar sugestão';
         itemSug.addEventListener('click', function() { abrir(false); abrirSugestao(); });
         menu.appendChild(itemSug);
+        var itemAvatar = document.createElement('button');
+        itemAvatar.type = 'button';
+        itemAvatar.className = 'tema-opcao sessao-link';
+        itemAvatar.id = 'btn_usuario_avatar';
+        itemAvatar.setAttribute('role', 'menuitem');
+        itemAvatar.textContent = 'Escolher avatar';
+        itemAvatar.addEventListener('click', function() { abrir(false); abrirAvatar(); });
+        menu.appendChild(itemAvatar);
         links.forEach(function(l) {
           var a = document.createElement('a');
           a.className = 'tema-opcao sessao-link';
@@ -197,3 +207,30 @@
     var ov = document.getElementById('nov_overlay');
     if (ev.key === 'Escape' && ov && ov.style.display !== 'none') fecharNovidades();
   });
+
+  // Avatar no topo (foto do perfil ou iniciais). _sessaoInfo e _avatarTopo são
+  // preenchidos quando a sessão carrega; o seletor (25-avatar.js) atualiza ao vivo.
+  var _sessaoInfo = null, _avatarTopo = null;
+  function iniciaisDe(u) {
+    return String(u || '').split('.').map(function(p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
+  }
+  function pintarAvatarTopo() {
+    if (!_avatarTopo) return;
+    _avatarTopo.textContent = '';
+    var av = _sessaoInfo && _sessaoInfo.avatar;
+    if (av) {
+      _avatarTopo.classList.add('tem-foto');
+      var img = document.createElement('img');
+      img.className = 'avatar-img';
+      img.alt = '';
+      img.src = av;
+      _avatarTopo.appendChild(img);
+    } else {
+      _avatarTopo.classList.remove('tem-foto');
+      _avatarTopo.textContent = iniciaisDe(_sessaoInfo ? _sessaoInfo.usuario : '');
+    }
+  }
+  function atualizarAvatarTopo(url) {
+    if (_sessaoInfo) _sessaoInfo.avatar = url || null;
+    pintarAvatarTopo();
+  }

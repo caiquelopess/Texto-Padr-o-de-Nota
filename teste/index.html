@@ -1109,12 +1109,31 @@
     .site-rodape-logos { display: flex; align-items: center; gap: 14px; flex: none; }
     .site-rodape-logos img { height: 22px; width: auto; display: block; }
     .site-rodape .rodape-sep { width: 1px; height: 18px; background: var(--border); display: inline-block; }
-    .rodape-creditos { position: relative; cursor: help; border-bottom: 1px dotted var(--border-strong, var(--border)); }
+    .rodape-creditos { position: relative; cursor: help; border: 0; border-bottom: 1px dotted var(--border-strong, var(--border)); background: none; padding: 0; margin: 0; font: inherit; color: inherit; width: auto; }
     .rodape-tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 2200; width: max-content; max-width: 260px; padding: 10px 12px; border-radius: 10px; background: var(--card-bg, #fff); color: var(--text); border: 1px solid var(--border); box-shadow: 0 14px 34px -14px rgba(0,0,0,.45); font-size: 12px; line-height: 1.7; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 150ms var(--ease), transform 150ms var(--ease); pointer-events: none; }
     .rodape-tip b { display: block; margin: 0 0 4px; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
     .rodape-creditos:hover .rodape-tip, .rodape-creditos:focus .rodape-tip, .rodape-creditos:focus-within .rodape-tip { opacity: 1; visibility: visible; transform: none; }
     @media (prefers-reduced-motion: reduce) { .rodape-tip { transition: none; } }
     @media (max-width: 640px) { .site-rodape { flex-direction: column; align-items: flex-start; padding: 16px 20px; } }
+
+    /* === AVATAR DO PERFIL === */
+    .avatar-iniciais.tem-foto { padding: 0; background: none; overflow: hidden; }
+    .avatar-iniciais .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .avatar-painel { max-width: 560px; }
+    .avatar-topo { display: flex; align-items: center; gap: 16px; margin: 4px 0 10px; }
+    .avatar-previa { flex: none; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 24px; color: #fff; background: var(--primary-dark); overflow: hidden; border: 2px solid var(--border); }
+    .avatar-previa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-acoes-foto { display: flex; flex-wrap: wrap; gap: 8px; }
+    .avatar-acoes-foto .btn { width: auto; flex: 0 0 auto; margin: 0; }
+    .avatar-enviar { cursor: pointer; }
+    #avatar_sem_foto.ativo { border-color: var(--primary); color: var(--strong, var(--text)); }
+    .avatar-dica { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .avatar-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-card); }
+    .avatar-op { padding: 0; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; aspect-ratio: 1/1; overflow: hidden; transition: transform 120ms var(--ease), border-color 120ms var(--ease); }
+    .avatar-op img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .avatar-op:hover { transform: scale(1.06); }
+    .avatar-op.ativo { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    @media (prefers-reduced-motion: reduce) { .avatar-op { transition: none; } }
   </style>
   <script>
     // Tema aplicado ANTES da primeira pintura (acaba a "tela preta" ao abrir).
@@ -1439,7 +1458,7 @@
   <footer class="site-rodape">
   <div class="site-rodape-cred">
     <strong>Textos Padrões</strong> — ferramenta interna de apoio ao atendimento.<br>
-    <span class="rodape-creditos" tabindex="0" aria-label="Créditos de desenvolvimento">Desenvolvido por colaboradores para colaboradores.<span class="rodape-tip" role="tooltip"><b>Créditos</b>Versão inicial — Neoenergia<br>Intenção de fornecimento — Rodrigo<br>Todo o resto — Caique</span></span> · Dados dos clientes ficam só neste navegador.
+    <button type="button" class="rodape-creditos" aria-label="Créditos de desenvolvimento">Desenvolvido por colaboradores para colaboradores.<span class="rodape-tip" role="tooltip"><b>Créditos</b>Versão inicial — Neoenergia<br>Intenção de fornecimento — Rodrigo<br>Todo o resto — Caique</span></button> · Dados dos clientes ficam só neste navegador.
   </div>
   <div class="site-rodape-logos">
     <img src="data:image/png;base64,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" alt="Logos" height="22">
@@ -1506,6 +1525,29 @@
     </div>
     <div class="nov-corpo" id="nov_corpo"></div>
     <div class="actions"><button type="button" class="btn" data-click="fecharNovidades()">Entendi</button></div>
+  </div>
+</div>
+
+<div class="hist-overlay" id="avatar_overlay" style="display: none;" data-click="fecharAvatarFundo(this)">
+  <div class="hist-painel avatar-painel" role="dialog" aria-modal="true" aria-labelledby="avatar_titulo">
+    <div class="hist-topo">
+      <h2 id="avatar_titulo">Escolher avatar</h2>
+      <button type="button" class="btn btn-clear hist-fechar" data-click="fecharAvatar()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="avatar-topo">
+      <span class="avatar-previa" id="avatar_previa" aria-hidden="true"></span>
+      <div class="avatar-acoes-foto">
+        <label class="btn btn-clear avatar-enviar">Enviar foto<input type="file" accept="image/png,image/jpeg" hidden data-change="enviarFotoAvatar(this)"></label>
+        <button type="button" class="btn btn-clear" id="avatar_sem_foto" data-click="escolherSemFoto()">Sem foto (iniciais)</button>
+      </div>
+    </div>
+    <p class="avatar-dica">Escolha um avatar abaixo, envie uma foto (fica só o rosto, reduzida — a imagem inteira nunca é enviada) ou deixe sem foto, aí aparecem suas iniciais.</p>
+    <div class="avatar-grade" id="avatar_grade"><p class="sug-status">Carregando avatares…</p></div>
+    <p class="sug-status" id="avatar_status" role="status"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="btn_avatar_salvar" data-click="salvarAvatar()">Salvar</button>
+      <button type="button" class="btn btn-clear" data-click="fecharAvatar()">Cancelar</button>
+    </div>
   </div>
 </div>
 
@@ -3129,6 +3171,8 @@
     gerarDeclaracao: gerarDeclaracao, limparDeclaracao: limparDeclaracao, imprimirDeclaracao: imprimirDeclaracao, toggleDeclEncerramento: toggleDeclEncerramento,
     abrirHistorico: abrirHistorico, fecharHistorico: fecharHistorico, fecharHistoricoFundo: fecharHistoricoFundo,
     fecharNovidades: fecharNovidades, fecharNovidadesFundo: fecharNovidadesFundo,
+    abrirAvatar: abrirAvatar, fecharAvatar: fecharAvatar, fecharAvatarFundo: fecharAvatarFundo,
+    escolherAvatarPreset: escolherAvatarPreset, escolherSemFoto: escolherSemFoto, enviarFotoAvatar: enviarFotoAvatar, salvarAvatar: salvarAvatar,
     renderHistorico: renderHistorico, histCopiarNota: histCopiarNota, histCopiarAgenda: histCopiarAgenda,
     histAbrir: histAbrir, histExcluir: histExcluir, limparHistorico: limparHistorico, exportarHistorico: exportarHistorico
   };
@@ -4382,7 +4426,7 @@
   // ?v=2.6.1) levam direto para a produção.
   // PUBLICAR: troque o código abaixo e o campo "versao" do versao.json pelo mesmo
   // valor (ex.: a data e hora da publicação). Ele é interno e não aparece na tela.
-  var VERSAO_ATUAL = '2.23.0';
+  var VERSAO_ATUAL = '2.24.0';
   var SITE_PRODUCAO = 'https://textos-padroes.pages.dev/';   // endereço oficial (Cloudflare, com login)
   var NA_WEB = /^https?:$/.test(location.protocol);
 
@@ -4484,7 +4528,9 @@
         botao.title = 'Usuário conectado';
         var ini = document.createElement('span');
         ini.className = 'avatar-iniciais';
-        ini.textContent = s.usuario.split('.').map(function(p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
+        _sessaoInfo = s;
+        _avatarTopo = ini;
+        pintarAvatarTopo();
         var nome = document.createElement('span');
         nome.className = 'menu-usuario-nome';
         nome.textContent = s.usuario;
@@ -4531,6 +4577,14 @@
         itemSug.textContent = 'Enviar sugestão';
         itemSug.addEventListener('click', function() { abrir(false); abrirSugestao(); });
         menu.appendChild(itemSug);
+        var itemAvatar = document.createElement('button');
+        itemAvatar.type = 'button';
+        itemAvatar.className = 'tema-opcao sessao-link';
+        itemAvatar.id = 'btn_usuario_avatar';
+        itemAvatar.setAttribute('role', 'menuitem');
+        itemAvatar.textContent = 'Escolher avatar';
+        itemAvatar.addEventListener('click', function() { abrir(false); abrirAvatar(); });
+        menu.appendChild(itemAvatar);
         links.forEach(function(l) {
           var a = document.createElement('a');
           a.className = 'tema-opcao sessao-link';
@@ -4650,6 +4704,33 @@
     var ov = document.getElementById('nov_overlay');
     if (ev.key === 'Escape' && ov && ov.style.display !== 'none') fecharNovidades();
   });
+
+  // Avatar no topo (foto do perfil ou iniciais). _sessaoInfo e _avatarTopo são
+  // preenchidos quando a sessão carrega; o seletor (25-avatar.js) atualiza ao vivo.
+  var _sessaoInfo = null, _avatarTopo = null;
+  function iniciaisDe(u) {
+    return String(u || '').split('.').map(function(p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
+  }
+  function pintarAvatarTopo() {
+    if (!_avatarTopo) return;
+    _avatarTopo.textContent = '';
+    var av = _sessaoInfo && _sessaoInfo.avatar;
+    if (av) {
+      _avatarTopo.classList.add('tem-foto');
+      var img = document.createElement('img');
+      img.className = 'avatar-img';
+      img.alt = '';
+      img.src = av;
+      _avatarTopo.appendChild(img);
+    } else {
+      _avatarTopo.classList.remove('tem-foto');
+      _avatarTopo.textContent = iniciaisDe(_sessaoInfo ? _sessaoInfo.usuario : '');
+    }
+  }
+  function atualizarAvatarTopo(url) {
+    if (_sessaoInfo) _sessaoInfo.avatar = url || null;
+    pintarAvatarTopo();
+  }
   // === MIGRAÇÃO DE ENDEREÇO E CÓPIA DOS DADOS ===
   // O navegador guarda histórico e pendências por endereço do site. Para levar
   // esses dados do endereço antigo (GitHub Pages) para o novo (Cloudflare, com
@@ -5970,6 +6051,119 @@
     if (window.requestAnimationFrame) requestAnimationFrame(function() { setTimeout(revelar, 340); });
     else setTimeout(revelar, 340);
   })();
+  // === AVATAR DO PERFIL ===
+  // O usuário escolhe um avatar pronto, envia uma foto (reduzida no próprio
+  // navegador) ou fica sem foto (aparecem as iniciais). A escolha vai para o
+  // servidor (na conta), então vale em qualquer dispositivo.
+  var _avatarEscolhido; // undefined = nada mudou; null = sem foto; string = data URI
+  var _avataresCarregados = false;
+
+  function avatarAtual() { return typeof _sessaoInfo !== 'undefined' && _sessaoInfo ? (_sessaoInfo.avatar || null) : null; }
+  function valorAvatarEscolhido() { return _avatarEscolhido === undefined ? avatarAtual() : _avatarEscolhido; }
+  function avatarStatus(msg, erro) {
+    var st = document.getElementById('avatar_status');
+    if (st) { st.textContent = msg || ''; st.className = 'sug-status' + (msg ? (erro ? ' erro' : ' ok') : ''); }
+  }
+
+  function abrirAvatar() {
+    var ov = document.getElementById('avatar_overlay');
+    if (!ov) return;
+    _avatarEscolhido = undefined;
+    avatarStatus('');
+    atualizarPreviaAvatar();
+    ov.style.display = 'flex';
+    carregarAvatares();
+  }
+  function fecharAvatar() { var ov = document.getElementById('avatar_overlay'); if (ov) ov.style.display = 'none'; }
+  function fecharAvatarFundo(el) { if (window.event && window.event.target === el) fecharAvatar(); }
+
+  function atualizarPreviaAvatar() {
+    var box = document.getElementById('avatar_previa');
+    if (!box) return;
+    box.textContent = '';
+    var v = valorAvatarEscolhido();
+    if (v) {
+      box.classList.add('tem-foto');
+      var img = document.createElement('img'); img.src = v; img.alt = ''; box.appendChild(img);
+    } else {
+      box.classList.remove('tem-foto');
+      box.textContent = iniciaisDe(typeof _sessaoInfo !== 'undefined' && _sessaoInfo ? _sessaoInfo.usuario : '');
+    }
+    document.querySelectorAll('#avatar_grade .avatar-op').forEach(function(b) { b.classList.toggle('ativo', b.getAttribute('data-uri') === v); });
+    var sem = document.getElementById('avatar_sem_foto');
+    if (sem) sem.classList.toggle('ativo', !v);
+  }
+
+  function carregarAvatares() {
+    if (_avataresCarregados) return;
+    var grade = document.getElementById('avatar_grade');
+    if (!grade) return;
+    fetch('/avatares.json', { cache: 'force-cache' })
+      .then(function(r) { return r.ok ? r.json() : []; })
+      .then(function(lista) {
+        _avataresCarregados = true;
+        grade.textContent = '';
+        (lista || []).forEach(function(uri) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'avatar-op'; b.title = 'Usar este avatar';
+          b.setAttribute('data-uri', uri);
+          b.setAttribute('data-click', 'escolherAvatarPreset(this)');
+          var img = document.createElement('img'); img.src = uri; img.alt = ''; img.loading = 'lazy';
+          b.appendChild(img);
+          grade.appendChild(b);
+        });
+        atualizarPreviaAvatar();
+      })
+      .catch(function() { grade.innerHTML = ''; avatarStatus('Não foi possível carregar os avatares.', true); });
+  }
+  function escolherAvatarPreset(el) { _avatarEscolhido = el.getAttribute('data-uri'); atualizarPreviaAvatar(); }
+  function escolherSemFoto() { _avatarEscolhido = null; avatarStatus(''); atualizarPreviaAvatar(); }
+
+  // Enviar foto: recorta um quadrado central e reduz para 128px (JPEG) antes de enviar.
+  function enviarFotoAvatar(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    if (!/^image\/(png|jpe?g)$/.test(f.type)) { avatarStatus('Escolha uma foto JPG ou PNG.', true); input.value = ''; return; }
+    var img = new Image();
+    img.onload = function() {
+      var lado = Math.min(img.width, img.height), sz = 128;
+      var c = document.createElement('canvas'); c.width = sz; c.height = sz;
+      c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, sz, sz);
+      _avatarEscolhido = c.toDataURL('image/jpeg', 0.85);
+      avatarStatus('');
+      atualizarPreviaAvatar();
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = function() { avatarStatus('Não foi possível ler a imagem.', true); };
+    img.src = URL.createObjectURL(f);
+    input.value = '';
+  }
+
+  function salvarAvatar() {
+    if (_avatarEscolhido === undefined) { fecharAvatar(); return; }
+    var btn = document.getElementById('btn_avatar_salvar');
+    var v = valorAvatarEscolhido();
+    if (btn) { btn.disabled = true; btn.classList.add('carregando'); }
+    fetch('/api/perfil/avatar', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ avatar: v })
+    })
+      .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; }); })
+      .then(function(res) {
+        if (!res.ok) throw new Error(res.d.erro || 'Não foi possível salvar.');
+        if (typeof atualizarAvatarTopo === 'function') atualizarAvatarTopo(res.d.avatar);
+        avatarStatus('Avatar atualizado.', false);
+        setTimeout(fecharAvatar, 800);
+      })
+      .catch(function(e) { avatarStatus(e.message || 'Não foi possível salvar agora.', true); })
+      .then(function() { if (btn) { btn.disabled = false; btn.classList.remove('carregando'); } });
+  }
+
+  document.addEventListener('keydown', function(ev) {
+    var ov = document.getElementById('avatar_overlay');
+    if (ev.key === 'Escape' && ov && ov.style.display !== 'none') fecharAvatar();
+  });
 </script>
 
 </body>

@@ -1,7 +1,8 @@
 {
-  "versao": "2.23.0",
+  "versao": "2.24.0",
   "data": "29/11/2026",
   "novidades": [
+    "Avatar de perfil: no menu do usuário, escolha um avatar pronto, envie uma foto (recortada e reduzida no seu navegador — a imagem inteira nunca sai) ou deixe sem foto (aí aparecem suas iniciais). A escolha fica na sua conta e vale em qualquer computador",
     "Abertura mais suave: o tema do usuário é aplicado antes de a tela aparecer (acabou a tela preta) e um esqueleto cobre a montagem, revelando a interface já posicionada",
     "Pequenas animações em ícones, botões e transições (respeitando quem prefere menos movimento)",
     "Tela de login com a identidade clara da Logos e a marca Logos reduzida (a principal continua Textos Padrões)",

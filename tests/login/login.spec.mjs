@@ -91,7 +91,7 @@ test('atendente entra, volta para a página pedida e não acessa a administraç�
   expect((await page.request.get('/versao.json')).status()).toBe(200);
   expect((await page.goto('/admin')).status()).toBe(403);
   const sessao = await (await page.request.get('/api/sessao')).json();
-  expect(sessao).toEqual({ usuario: 'maria.silva', perfil: 'atendente', admin: false, gestor: false, aviso: null, novidades: { sugestoes: [] } });
+  expect(sessao).toEqual({ usuario: 'maria.silva', perfil: 'atendente', admin: false, gestor: false, aviso: null, novidades: { sugestoes: [] }, avatar: null });
 });
 
 test('não redireciona para fora do site depois do login', async ({ page }) => {
@@ -267,6 +267,32 @@ test('atendente envia sugestão; gestor atende e o autor recebe o feedback no lo
   await expect(page.locator('tbody')).toContainText('Atendeu a sugestão');
   await expect(page.locator('tbody')).toContainText('Encerrou a sugestão sem aviso ao autor');
   await expect(page.locator('tbody')).toContainText('Excluiu a sugestão');
+});
+
+test('avatar do perfil: salva um preset/foto, valida e remove', async ({ page }) => {
+  const URL_BASE = 'http://localhost:8788';
+  await entrar(page, 'admin.teste', 'senha-admin-teste');
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  // salva
+  let r = await page.request.post('/api/perfil/avatar', { data: { avatar: PNG }, headers: { origin: URL_BASE } });
+  expect(r.status()).toBe(200);
+  let s = await (await page.request.get('/api/sessao')).json();
+  expect(s.avatar).toBe(PNG);
+  // recusa quem não é imagem de verdade (diz png mas o conteúdo é texto)
+  r = await page.request.post('/api/perfil/avatar', { data: { avatar: 'data:image/png;base64,aGVsbG8=' }, headers: { origin: URL_BASE } });
+  expect(r.status()).toBe(400);
+  // recusa formato fora de imagem
+  r = await page.request.post('/api/perfil/avatar', { data: { avatar: 'data:text/html;base64,aGk=' }, headers: { origin: URL_BASE } });
+  expect(r.status()).toBe(400);
+  // remove (volta às iniciais)
+  r = await page.request.post('/api/perfil/avatar', { data: { avatar: null }, headers: { origin: URL_BASE } });
+  expect(r.status()).toBe(200);
+  s = await (await page.request.get('/api/sessao')).json();
+  expect(s.avatar).toBe(null);
+  // POST de outra origem é barrado (CSRF)
+  r = await page.request.post('/api/perfil/avatar', { data: { avatar: PNG }, headers: { origin: 'https://outro.site' } });
+  expect(r.status()).toBe(403);
 });
 
 test('gestor geral é protegido e só ele vê as sugestões', async ({ page, browser }) => {

@@ -390,6 +390,40 @@ async function marcarNovidadesVistas(request, env, reg) {
   return json({ ok: true });
 }
 
+// Avatar do perfil: um preset (do seletor) ou uma foto enviada pelo usuário,
+// guardado como data URI no cadastro dele. null/"" remove (volta às iniciais).
+async function salvarAvatar(request, env, reg) {
+  if (request.method !== 'POST') return json({ erro: 'use POST' }, 405);
+  let dados;
+  try {
+    dados = await request.json();
+  } catch {
+    return json({ erro: 'Pedido inválido.' }, 400);
+  }
+  const avatar = dados?.avatar;
+  if (avatar === null || avatar === '') {
+    delete reg.avatar;
+    await gravarUsuario(env, reg);
+    await registrar(env.USUARIOS, reg.usuario, 'Removeu o avatar do perfil', reg.usuario);
+    return json({ ok: true, avatar: null });
+  }
+  const m = /^data:image\/(?:jpeg|png);base64,([A-Za-z0-9+/]+=*)$/.exec(String(avatar || ''));
+  if (!m) return json({ erro: 'Imagem inválida.' }, 400);
+  let bytes;
+  try {
+    bytes = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0));
+  } catch {
+    return json({ erro: 'Imagem inválida.' }, 400);
+  }
+  if (bytes.byteLength > 80 * 1024) return json({ erro: 'A imagem é muito grande (máx. 80 KB). Escolha uma foto menor.' }, 413);
+  const tipo = tipoDoArquivo(bytes.buffer);
+  if (tipo !== 'image/jpeg' && tipo !== 'image/png') return json({ erro: 'Envie uma foto (JPG ou PNG).' }, 400);
+  reg.avatar = avatar;
+  await gravarUsuario(env, reg);
+  await registrar(env.USUARIOS, reg.usuario, 'Alterou o avatar do perfil', reg.usuario);
+  return json({ ok: true, avatar });
+}
+
 async function adminSugestoes(request, env, reg) {
   if (!pode(perfil(env, reg), 'sugestoes.ver')) return proibido('Acesso restrito ao gestor geral do sistema.');
   const url = new URL(request.url);
@@ -899,6 +933,7 @@ export async function onRequest(context) {
         gestor: ehGestor(env, reg.usuario),
         aviso: avisoVigente(await lerConfiguracoes(env.USUARIOS), new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Bahia' })),
         novidades: { sugestoes: await feedbackPendente(env, reg.usuario) },
+        avatar: reg.avatar || null,
       }),
       {
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
@@ -906,6 +941,7 @@ export async function onRequest(context) {
     );
   }
   if (caminho === '/api/novidades/visto') return marcarNovidadesVistas(request, env, reg);
+  if (caminho === '/api/perfil/avatar') return salvarAvatar(request, env, reg);
 
   const resposta = await next();
   const r = new Response(resposta.body, resposta);

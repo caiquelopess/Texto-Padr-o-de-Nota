@@ -4,6 +4,10 @@ import { PERFIS, pode } from './permissoes.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// Marca reduzida da Logos (co-marca; a principal é "Textos Padrões").
+const LOGO_LOGOS =
+  'data:image/png;base64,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';
+
 const ESTILO = `
 :root{--bg:#05060d;--card:rgba(18,20,34,.72);--borda:rgba(255,255,255,.09);--txt:#e6e9f5;--muted:#8a90a8;--neon:#22e5ff;--neon2:#ff3df2;--perigo:#ff5c8a;--ok:#3dffa8;--aviso:#ffd166;--lateral:rgba(14,16,26,.85);--realce:rgba(34,229,255,.1);--botao-txt:#05060d}
 :root[data-base=claro]{--bg:#f3f6f4;--card:#fff;--borda:rgba(15,23,42,.1);--txt:#16211b;--muted:#5b6b62;--neon:#15803d;--neon2:#0e7490;--perigo:#c2263b;--ok:#15803d;--aviso:#8a5a00;--lateral:#fff;--realce:rgba(21,128,61,.09);--botao-txt:#fff}
@@ -51,12 +55,19 @@ td button{width:auto;margin:0 4px 0 0;padding:6px 10px;font-size:12px}
 .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .topo a{color:var(--neon);font-size:13px}
 @media (max-width:640px){.grade{grid-template-columns:1fr}.cartao{padding:20px}}
+/* Tela de entrada (login / trocar senha): identidade clara da Logos */
+body.entrada{background:radial-gradient(900px 600px at 8% -12%,rgba(232,23,78,.14),transparent 60%),radial-gradient(760px 560px at 106% 8%,rgba(255,107,139,.12),transparent 60%),var(--bg)}
+body.entrada .cartao{box-shadow:0 30px 70px -45px rgba(160,20,55,.45);border-top:3px solid var(--neon)}
+body.entrada .linha-neon{background:linear-gradient(90deg,transparent,var(--neon),var(--neon2),transparent)}
+body.entrada input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(232,23,78,.14)}
+.marca-logos{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:600}
+.marca-logos img{width:18px;height:18px;border-radius:5px;display:block}
 `;
 
 const pagina = (titulo, corpo, largo = false) => `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR" data-base="claro" data-paleta="logos"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(titulo)} — Textos Padrões</title><style>${ESTILO}</style></head>
-<body><main class="cartao${largo ? ' largo' : ''}">${corpo}</main>
+<body class="entrada"><main class="cartao${largo ? ' largo' : ''}">${corpo}</main>
 <script>document.querySelectorAll('form[data-carrega]').forEach(f=>f.addEventListener('submit',(e)=>{const b=e.submitter||f.querySelector('button[type=submit]');if(b){b.classList.add('carregando');setTimeout(()=>{b.disabled=true},0);}}));</script>
 </body></html>`;
 
@@ -65,7 +76,7 @@ const AVISO_SENHA = '<p class="aviso">⚠️ <b>Não use sua senha real de acess
 export function telaLogin({ erro = '', destino = '/', usuario = '' } = {}) {
   return pagina(
     'Entrar',
-    `<h1>Textos Padrões</h1><p class="sub">Neoenergia · Logos — acesso restrito</p><div class="linha-neon"></div>
+    `<h1>Textos Padrões</h1><p class="sub marca-logos"><img src="${LOGO_LOGOS}" alt="" width="18" height="18"> Plataforma Logos · Neoenergia — acesso restrito</p><div class="linha-neon"></div>
 ${erro ? `<p class="erro" role="alert">${esc(erro)}</p>` : ''}
 <form method="post" action="/entrar" data-carrega>
 <input type="hidden" name="destino" value="${esc(destino)}">

@@ -14,8 +14,41 @@
   <style>
 /*@ESTILOS@*/
   </style>
+  <script>
+    // Tema aplicado ANTES da primeira pintura (acaba a "tela preta" ao abrir).
+    (function () {
+      try {
+        var R = { 'neon-escuro': 'ardosia', 'preto-vermelho': 'ardosia', 'preto-azul': 'ardosia', 'preto-verde': 'ardosia', dark: 'ardosia', 'neon-claro': 'branco-verde', 'branco-vermelho': 'branco-verde', 'branco-azul': 'branco-verde', light: 'branco-verde' };
+        var P = { 'branco-verde': ['light', ''], logos: ['dark', 'logos'], sepia: ['light', 'sepia'], ardosia: ['dark', 'ardosia'], contraste: ['dark', 'contraste'] };
+        var s; try { s = localStorage.getItem('tp_tema'); } catch (e) {}
+        s = R[s] || s; if (!P[s]) s = 'branco-verde';
+        var r = document.documentElement;
+        r.setAttribute('data-theme', P[s][0]);
+        if (P[s][1]) r.setAttribute('data-paleta', P[s][1]); else r.removeAttribute('data-paleta');
+        r.style.colorScheme = P[s][0];
+        var m = document.querySelector('meta[name="color-scheme"]'); if (m) m.setAttribute('content', P[s][0]);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
+
+<div class="app-carregando" id="app_carregando" aria-hidden="true">
+  <div class="sk sk-topo"></div>
+  <div class="sk-conteudo">
+    <div class="sk-coluna">
+      <div class="sk sk-linha sk-w40"></div>
+      <div class="sk sk-chip"></div><div class="sk sk-chip"></div><div class="sk sk-chip"></div><div class="sk sk-chip"></div>
+    </div>
+    <div class="sk-coluna sk-coluna-larga">
+      <div class="sk sk-linha sk-w60"></div>
+      <div class="sk sk-bloco"></div>
+      <div class="sk sk-linha sk-w80"></div>
+      <div class="sk sk-bloco"></div>
+      <div class="sk sk-linha sk-w40"></div>
+    </div>
+  </div>
+</div>
 
 <div class="container">
   <header>

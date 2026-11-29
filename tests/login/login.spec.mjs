@@ -91,7 +91,7 @@ test('atendente entra, volta para a página pedida e não acessa a administraç�
   expect((await page.request.get('/versao.json')).status()).toBe(200);
   expect((await page.goto('/admin')).status()).toBe(403);
   const sessao = await (await page.request.get('/api/sessao')).json();
-  expect(sessao).toEqual({ usuario: 'maria.silva', perfil: 'atendente', admin: false, gestor: false, aviso: null });
+  expect(sessao).toEqual({ usuario: 'maria.silva', perfil: 'atendente', admin: false, gestor: false, aviso: null, novidades: { sugestoes: [] } });
 });
 
 test('não redireciona para fora do site depois do login', async ({ page }) => {
@@ -211,7 +211,7 @@ test('menu do usuário no topo reúne as opções da conta', async ({ page }) =>
   await expect(page.locator('.menu-usuario-lista')).toBeHidden();
 });
 
-test('atendente envia sugestão pelo menu; responsável lê e conclui', async ({ page }) => {
+test('atendente envia sugestão; gestor atende e o autor recebe o feedback no login', async ({ page }) => {
   await entrar(page, 'admin.teste', 'senha-admin-teste');
   await noSistema(page);
   await page.click('#btn_usuario');
@@ -230,28 +230,43 @@ test('atendente envia sugestão pelo menu; responsável lê e conclui', async ({
   await page.goto('/admin/sugestoes');
   await expect(page.locator('tbody')).toContainText('Incluir o serviço de Cadastro de Irrigante');
   await expect(page.locator('tbody')).toContainText('Novo serviço ou formulário');
-  // "Concluída" não apaga: vai para a aba Concluídas e dá para reabrir
-  await page.getByRole('button', { name: 'Concluída' }).click();
-  await expect(page.locator('.okmsg')).toContainText('concluída');
+  // "Atender" avisa o autor e aceita uma mensagem opcional
+  page.once('dialog', (d) => d.accept('Entrou na versão nova, valeu!'));
+  await page.getByRole('button', { name: 'Atender ✓' }).click();
+  await expect(page.locator('.okmsg')).toContainText('atendida');
   await expect(page.locator('tbody')).toContainText('Nenhuma sugestão pendente');
   await page.click('a.aba >> text=Concluídas');
-  await expect(page.locator('tbody')).toContainText('Incluir o serviço de Cadastro de Irrigante');
-  await expect(page.locator('tbody')).toContainText('Concluída em');
+  await expect(page.locator('tbody')).toContainText('✓ Atendida em');
+  await expect(page.locator('tbody')).toContainText('Entrou na versão nova, valeu!');
+  // O autor (aqui, o próprio gestor) vê a novidade ao voltar ao sistema
+  await page.goto('/');
+  await expect(page.locator('#nov_overlay')).toBeVisible();
+  await expect(page.locator('#nov_corpo')).toContainText('Sua sugestão foi atendida');
+  await expect(page.locator('#nov_corpo')).toContainText('Incluir o serviço de Cadastro de Irrigante');
+  await expect(page.locator('#nov_corpo')).toContainText('Entrou na versão nova, valeu!');
+  const visto = page.waitForResponse((r) => r.url().endsWith('/api/novidades/visto'));
+  await page.getByRole('button', { name: 'Entendi' }).click();
+  await visto;
+  await expect(page.locator('#nov_overlay')).toBeHidden();
+  // Visto uma vez: não reaparece
+  await page.goto('/');
+  await noSistema(page);
+  await expect(page.locator('#nov_overlay')).toBeHidden();
+  // Encerrar sem avisar e excluir continuam funcionando
+  await page.goto('/admin/sugestoes');
+  await page.click('a.aba >> text=Concluídas');
   await page.getByRole('button', { name: 'Reabrir' }).click();
   await expect(page.locator('.okmsg')).toHaveText('Sugestão reaberta.');
-  await expect(page.locator('tbody')).toContainText('Incluir o serviço de Cadastro de Irrigante');
-  // excluir pede confirmação; cancelando, nada muda
-  page.once('dialog', (d) => d.dismiss());
-  await page.getByRole('button', { name: 'Excluir' }).click();
-  await expect(page.locator('tbody')).toContainText('Incluir o serviço de Cadastro de Irrigante');
+  await page.getByRole('button', { name: 'Não atender' }).click();
+  await expect(page.locator('.okmsg')).toContainText('sem aviso ao autor');
   page.once('dialog', (d) => d.accept());
+  await page.click('a.aba >> text=Concluídas');
   await page.getByRole('button', { name: 'Excluir' }).click();
   await expect(page.locator('.okmsg')).toHaveText('Sugestão excluída.');
-  await expect(page.locator('tbody')).toContainText('Nenhuma sugestão pendente');
   await page.goto('/admin/auditoria');
+  await expect(page.locator('tbody')).toContainText('Atendeu a sugestão');
+  await expect(page.locator('tbody')).toContainText('Encerrou a sugestão sem aviso ao autor');
   await expect(page.locator('tbody')).toContainText('Excluiu a sugestão');
-  await expect(page.locator('tbody')).toContainText('Reabriu a sugestão');
-  await expect(page.locator('tbody')).toContainText('Concluiu a sugestão');
 });
 
 test('gestor geral é protegido e só ele vê as sugestões', async ({ page, browser }) => {
@@ -698,10 +713,12 @@ test('configurações gerais: aviso, sessão, sugestões, permissão e auditoria
   const login = at.waitForResponse((r) => r.url().endsWith('/entrar') && r.request().method() === 'POST');
   await entrar(at, 'chefe.equipe', 'chefe-nova');
   expect(await (await login).headerValue('set-cookie')).toContain('Max-Age=28800');
-  await expect(at.locator('#aviso_geral')).toHaveText(/SAP fora do ar até 14h/);
-  await expect(at.locator('#aviso_geral')).toHaveClass(/aviso-geral-alerta/);
-  await at.click('.aviso-geral-fechar');
-  await expect(at.locator('#aviso_geral')).toHaveCount(0);
+  // comunicado aparece no modal de novidades do login
+  await expect(at.locator('#nov_overlay')).toBeVisible();
+  await expect(at.locator('#nov_corpo')).toContainText('SAP fora do ar até 14h');
+  await expect(at.locator('.nov-sec-alerta')).toBeVisible();
+  await at.getByRole('button', { name: 'Entendi' }).click();
+  await expect(at.locator('#nov_overlay')).toBeHidden();
   const sug = await at.evaluate(() =>
     fetch('/api/sugestoes', {
       method: 'POST',

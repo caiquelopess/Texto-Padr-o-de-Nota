@@ -1,6 +1,6 @@
 {
-  "versao": "2.21.5",
-  "data": "25/11/2026",
+  "versao": "2.22.0",
+  "data": "28/11/2026",
   "novidades": [
     "Correções: modal do Histórico aparece por cima de tudo (computador e celular); no painel, listas dos avisos podem ser editadas item a item sem perder a formatação",
     "Novo serviço (rascunho para revisar): Alteração de Horário do Benefício Irrigante — períodos com conferência automática de 8h30/dia em blocos de 30 min, fora de 17h–21h30",

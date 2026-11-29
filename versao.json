@@ -1,7 +1,10 @@
 {
-  "versao": "2.22.0",
-  "data": "28/11/2026",
+  "versao": "2.23.0",
+  "data": "29/11/2026",
   "novidades": [
+    "Abertura mais suave: o tema do usuário é aplicado antes de a tela aparecer (acabou a tela preta) e um esqueleto cobre a montagem, revelando a interface já posicionada",
+    "Pequenas animações em ícones, botões e transições (respeitando quem prefere menos movimento)",
+    "Tela de login com a identidade clara da Logos e a marca Logos reduzida (a principal continua Textos Padrões)",
     "Sugestões atendidas dão retorno a quem enviou: ao entrar, o autor vê um aviso de que a sugestão foi atendida (com a mensagem do responsável, quando houver). Encerrar sem avisar não notifica ninguém",
     "Novidades no login: avisos e comunicados e os retornos de sugestão aparecem num aviso logo após entrar",
     "Correções: modal do Histórico aparece por cima de tudo (computador e celular); no painel, listas dos avisos podem ser editadas item a item sem perder a formatação",

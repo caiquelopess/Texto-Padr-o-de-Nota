@@ -43,6 +43,7 @@ th{color:var(--muted);font-weight:500}
 td form{display:inline}
 td button{width:auto;margin:0 4px 0 0;padding:6px 10px;font-size:12px}
 .perigo{background:transparent;color:var(--perigo);border:1px solid rgba(255,92,138,.4);box-shadow:none}
+.ok-btn{background:transparent;color:var(--ok);border:1px solid rgba(61,255,168,.4);box-shadow:none}
 .grade{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:end}
 .grade button{margin-top:0;width:auto;padding:11px 16px}
 .check{display:flex;gap:6px;align-items:center;font-size:13px;margin:0 0 12px}
@@ -164,12 +165,23 @@ export function telaSugestoes({ usuario, ver = 'pendentes', sugestoes = [], tota
   const concl = ver === 'concluidas';
   const botao = (s, acao, rotulo, classe, confirmar = '') =>
     `<form method="post" action="/admin/sugestoes?ver=${ver}"${confirmar ? ` onsubmit="return confirm('${confirmar}')"` : ''}><input type="hidden" name="id" value="${esc(s.id)}"><input type="hidden" name="acao" value="${acao}"><button type="submit" class="${classe}">${rotulo}</button></form>`;
+  // "Atender" avisa o autor no próximo login; aceita uma mensagem opcional.
+  const botaoAtender = (s) =>
+    `<form method="post" action="/admin/sugestoes?ver=${ver}" onsubmit="this.resposta.value=(window.prompt('Mensagem para o autor (opcional):')||'').slice(0,500);"><input type="hidden" name="id" value="${esc(s.id)}"><input type="hidden" name="acao" value="atender"><input type="hidden" name="resposta"><button type="submit" class="ok-btn" title="Marca como atendida e avisa o autor no próximo login dele">Atender ✓</button></form>`;
+  const resultado = (s) =>
+    s.resultado === 'atendida'
+      ? `<br><small style="color:var(--ok)">✓ Atendida em ${data(s.concluidaEm)} por ${esc(s.concluidaPor)} — autor avisado${s.resposta ? `: “${esc(s.resposta)}”` : ''}</small>`
+      : `<br><small style="color:var(--muted)">Encerrada em ${data(s.concluidaEm)} por ${esc(s.concluidaPor)} — sem aviso ao autor</small>`;
+  const acoes = (s) =>
+    concl
+      ? `${botao(s, 'reabrir', 'Reabrir', 'secundario')}${botao(s, 'excluir', 'Excluir', 'perigo', 'Excluir esta sugestão de vez? Não dá para desfazer.')}`
+      : `${botaoAtender(s)}${botao(s, 'recusar', 'Não atender', 'secundario')}${botao(s, 'excluir', 'Excluir', 'perigo', 'Excluir esta sugestão de vez? Não dá para desfazer.')}`;
   const itens = sugestoes
     .map(
       (
         s,
-      ) => `<tr><td style="white-space:nowrap">${data(s.criado)}</td><td><b>${esc(s.usuario)}</b></td><td>${esc(s.tipo)}</td><td style="white-space:pre-wrap">${esc(s.texto)}${concl ? `<br><small style="color:var(--muted)">Concluída em ${data(s.concluidaEm)} por ${esc(s.concluidaPor)}</small>` : ''}</td>
-<td style="white-space:nowrap">${concl ? botao(s, 'reabrir', 'Reabrir', 'secundario') : botao(s, 'concluir', 'Concluída', 'secundario')}${botao(s, 'excluir', 'Excluir', 'perigo', 'Excluir esta sugestão de vez? Não dá para desfazer.')}</td></tr>`,
+      ) => `<tr><td style="white-space:nowrap">${data(s.criado)}</td><td><b>${esc(s.usuario)}</b></td><td>${esc(s.tipo)}</td><td style="white-space:pre-wrap">${esc(s.texto)}${concl ? resultado(s) : ''}</td>
+<td style="white-space:nowrap">${acoes(s)}</td></tr>`,
     )
     .join('');
   const aba = (chave, rotulo, n) =>

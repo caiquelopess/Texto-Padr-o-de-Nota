@@ -352,6 +352,17 @@
   </div>
 </div>
 
+<div class="hist-overlay" id="nov_overlay" style="display: none;" data-click="fecharNovidadesFundo(this)">
+  <div class="hist-painel nov-painel" role="dialog" aria-modal="true" aria-labelledby="nov_titulo">
+    <div class="hist-topo">
+      <h2 id="nov_titulo">Novidades</h2>
+      <button type="button" class="btn btn-clear hist-fechar" data-click="fecharNovidades()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="nov-corpo" id="nov_corpo"></div>
+    <div class="actions"><button type="button" class="btn" data-click="fecharNovidades()">Entendi</button></div>
+  </div>
+</div>
+
 <div class="hist-overlay" id="hist_overlay" style="display: none;" data-click="fecharHistoricoFundo(this)">
   <div class="hist-painel" role="dialog" aria-modal="true" aria-labelledby="hist_titulo">
     <div class="hist-topo">

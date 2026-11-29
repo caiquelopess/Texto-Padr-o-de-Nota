@@ -371,6 +371,25 @@ async function receberSugestao(request, env, reg) {
   return json({ ok: true });
 }
 
+// Feedback de sugestões atendidas, aguardando o autor ver (fb:<usuario>:<id>).
+async function feedbackPendente(env, usuario) {
+  const r = await env.USUARIOS.list({ prefix: `fb:${usuario}:` });
+  const itens = [];
+  for (const k of r.keys) {
+    const f = await env.USUARIOS.get(k.name, 'json');
+    if (f) itens.push(f);
+  }
+  return itens.sort((a, b) => (b.em || 0) - (a.em || 0));
+}
+
+// O autor viu o aviso: apaga o feedback pendente dele (não volta a aparecer).
+async function marcarNovidadesVistas(request, env, reg) {
+  if (request.method !== 'POST') return json({ erro: 'use POST' }, 405);
+  const r = await env.USUARIOS.list({ prefix: `fb:${reg.usuario}:` });
+  for (const k of r.keys) await env.USUARIOS.delete(k.name);
+  return json({ ok: true });
+}
+
 async function adminSugestoes(request, env, reg) {
   if (!pode(perfil(env, reg), 'sugestoes.ver')) return proibido('Acesso restrito ao gestor geral do sistema.');
   const url = new URL(request.url);
@@ -382,23 +401,42 @@ async function adminSugestoes(request, env, reg) {
     const id = String(form.get('id') || '');
     const acao = String(form.get('acao') || 'concluir');
     const sug = /^[a-z0-9-]{6,40}$/.test(id) ? await env.USUARIOS.get(`s:${id}`, 'json') : null;
+    const resumo = sug ? `${sug.usuario}: ${sug.texto.slice(0, 60)}` : '';
+    // Feedback entregue ao autor no próximo login: fb:<usuario>:<id>
+    const chaveFb = sug ? `fb:${sug.usuario}:${sug.id}` : '';
     if (!sug) erro = 'Sugestão não encontrada.';
-    else if (acao === 'concluir') {
-      Object.assign(sug, { status: 'concluida', concluidaEm: Date.now(), concluidaPor: reg.usuario });
+    else if (acao === 'atender') {
+      // "concluir" antigo cai aqui também (compatibilidade), mas sem resposta
+      const resposta = String(form.get('resposta') || '')
+        .trim()
+        .slice(0, 500);
+      Object.assign(sug, { status: 'concluida', resultado: 'atendida', resposta, concluidaEm: Date.now(), concluidaPor: reg.usuario });
       await env.USUARIOS.put(`s:${id}`, JSON.stringify(sug));
-      await registrar(env.USUARIOS, reg.usuario, 'Concluiu a sugestão', `${sug.usuario}: ${sug.texto.slice(0, 60)}`);
-      ok = 'Sugestão marcada como concluída. Ela continua na aba "Concluídas".';
+      await env.USUARIOS.put(chaveFb, JSON.stringify({ id: sug.id, tipo: sug.tipo, texto: sug.texto, resposta, em: sug.concluidaEm }));
+      await registrar(env.USUARIOS, reg.usuario, 'Atendeu a sugestão (avisa o autor)', resumo);
+      ok = 'Sugestão atendida. O autor recebe o aviso no próximo login dele.';
+    } else if (acao === 'recusar' || acao === 'concluir') {
+      Object.assign(sug, { status: 'concluida', resultado: 'recusada', concluidaEm: Date.now(), concluidaPor: reg.usuario });
+      delete sug.resposta;
+      await env.USUARIOS.put(`s:${id}`, JSON.stringify(sug));
+      await env.USUARIOS.delete(chaveFb); // garante que não há aviso pendente para o autor
+      await registrar(env.USUARIOS, reg.usuario, 'Encerrou a sugestão sem aviso ao autor', resumo);
+      ok = 'Sugestão encerrada sem aviso ao autor. Continua na aba "Concluídas".';
     } else if (acao === 'reabrir') {
       sug.status = 'pendente';
       delete sug.concluidaEm;
       delete sug.concluidaPor;
+      delete sug.resultado;
+      delete sug.resposta;
       await env.USUARIOS.put(`s:${id}`, JSON.stringify(sug));
-      await registrar(env.USUARIOS, reg.usuario, 'Reabriu a sugestão', `${sug.usuario}: ${sug.texto.slice(0, 60)}`);
+      await env.USUARIOS.delete(chaveFb);
+      await registrar(env.USUARIOS, reg.usuario, 'Reabriu a sugestão', resumo);
       ok = 'Sugestão reaberta.';
       ver = 'pendentes';
     } else if (acao === 'excluir') {
       await env.USUARIOS.delete(`s:${id}`);
-      await registrar(env.USUARIOS, reg.usuario, 'Excluiu a sugestão', `${sug.usuario}: ${sug.texto.slice(0, 60)}`);
+      await env.USUARIOS.delete(chaveFb);
+      await registrar(env.USUARIOS, reg.usuario, 'Excluiu a sugestão', resumo);
       ok = 'Sugestão excluída.';
     } else erro = 'Ação desconhecida.';
   }
@@ -860,12 +898,14 @@ export async function onRequest(context) {
         admin: pode(perfil(env, reg), 'painel.ver'),
         gestor: ehGestor(env, reg.usuario),
         aviso: avisoVigente(await lerConfiguracoes(env.USUARIOS), new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Bahia' })),
+        novidades: { sugestoes: await feedbackPendente(env, reg.usuario) },
       }),
       {
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
       },
     );
   }
+  if (caminho === '/api/novidades/visto') return marcarNovidadesVistas(request, env, reg);
 
   const resposta = await next();
   const r = new Response(resposta.body, resposta);

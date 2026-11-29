@@ -907,6 +907,21 @@
     .sug-status { min-height: 18px; margin: 0 0 8px; font-size: 13px; }
     .sug-status.ok { color: #16a34a; }
     .sug-status.erro { color: #dc2626; }
+    /* === MODAL DE NOVIDADES (login) === */
+    .nov-painel { max-width: 520px; }
+    .nov-corpo { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 8px; }
+    .nov-sec { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card, var(--bg)); animation: fadeIn 260ms var(--ease); }
+    .nov-sec h3 { margin: 0 0 6px; font-size: 15px; }
+    .nov-sec-feedback { border-color: color-mix(in srgb, var(--primary) 45%, transparent); background: var(--primary-soft); }
+    .nov-sec-aviso { background: var(--primary-soft); }
+    .nov-sec-alerta { background: #fff4d6; color: #6b4b00; border-color: #f1d27a; }
+    :root[data-theme="dark"] .nov-sec-alerta { background: #3a2f10; color: #ffd98a; }
+    .nov-aviso-texto { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    .nov-feedback-tipo { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .nov-feedback-cita { margin: 0; padding: 8px 12px; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; background: rgba(0,0,0,.04); font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    :root[data-theme="dark"] .nov-feedback-cita { background: rgba(255,255,255,.06); }
+    .nov-feedback-resp { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+    .nov-feedback-obrigado { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
     .balao-dica { position: fixed; z-index: 2000; max-width: 280px; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.4; font-weight: 500; color: #fff; background: rgba(17, 20, 32, 0.96); box-shadow: 0 8px 24px -8px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transform: translateY(3px); transition: opacity 120ms var(--ease), transform 120ms var(--ease); }
     .balao-dica.visivel { opacity: 1; transform: none; }
     :root[data-paleta="contraste"] .balao-dica { background: #FFE600; color: #000; font-size: 14px; }

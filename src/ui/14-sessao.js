@@ -7,7 +7,16 @@
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(s) {
         if (!s || !s.usuario) return;
-        if (s.aviso && s.aviso.texto) mostrarAvisoGeral(s.aviso);
+        // Novidades no login: sugestões atendidas (uma vez) + avisos/comunicados.
+        var feedback = (s.novidades && s.novidades.sugestoes) || [];
+        var avisoAtivo = s.aviso && s.aviso.texto;
+        var avisoNovo = avisoAtivo && !avisoJaVisto(s.aviso.texto);
+        if (feedback.length || avisoNovo) {
+          mostrarNovidades(feedback, avisoNovo ? s.aviso : null);
+          if (avisoNovo) marcarAvisoVisto(s.aviso.texto); // evita duplicar na faixa superior
+        } else if (avisoAtivo) {
+          mostrarAvisoGeral(s.aviso);
+        }
         var acoes = document.getElementById('lateral_usuario') || document.querySelector('.header-actions');
         if (!acoes) return;
         // Menu do usuário: o nome no topo abre Administração, Trocar senha e Sair.
@@ -115,3 +124,76 @@
     var cont = document.querySelector('.container');
     if (cont) cont.insertBefore(faixa, cont.firstChild);
   }
+
+  // Comunicado já visto nesta sessão (mesma chave da faixa, para não duplicar).
+  function avisoJaVisto(texto) {
+    try { return sessionStorage.getItem('tp_aviso_fechado') === texto; } catch (e) { return false; }
+  }
+  function marcarAvisoVisto(texto) {
+    try { sessionStorage.setItem('tp_aviso_fechado', texto); } catch (e) {}
+  }
+
+  // Modal de novidades no login: feedback de sugestões atendidas + comunicados.
+  var novidadesComFeedback = false;
+  function mostrarNovidades(feedback, aviso) {
+    var overlay = document.getElementById('nov_overlay');
+    var corpo = document.getElementById('nov_corpo');
+    if (!overlay || !corpo) return;
+    corpo.textContent = '';
+    novidadesComFeedback = !!(feedback && feedback.length);
+    if (aviso && aviso.texto) {
+      var secA = document.createElement('section');
+      secA.className = 'nov-sec nov-sec-aviso' + (aviso.tipo === 'alerta' ? ' nov-sec-alerta' : '');
+      var hA = document.createElement('h3');
+      hA.textContent = (aviso.tipo === 'alerta' ? '⚠️ ' : '📣 ') + 'Avisos e comunicados';
+      var pA = document.createElement('p');
+      pA.className = 'nov-aviso-texto';
+      pA.textContent = aviso.texto;
+      secA.appendChild(hA);
+      secA.appendChild(pA);
+      corpo.appendChild(secA);
+    }
+    (feedback || []).forEach(function(f) {
+      var sec = document.createElement('section');
+      sec.className = 'nov-sec nov-sec-feedback';
+      var h = document.createElement('h3');
+      h.textContent = '🎉 Sua sugestão foi atendida!';
+      var meta = document.createElement('p');
+      meta.className = 'nov-feedback-tipo';
+      meta.textContent = f.tipo || 'Sugestão';
+      var cita = document.createElement('blockquote');
+      cita.className = 'nov-feedback-cita';
+      cita.textContent = f.texto || '';
+      sec.appendChild(h);
+      sec.appendChild(meta);
+      sec.appendChild(cita);
+      if (f.resposta) {
+        var resp = document.createElement('p');
+        resp.className = 'nov-feedback-resp';
+        var rotulo = document.createElement('strong');
+        rotulo.textContent = 'Resposta do responsável: ';
+        resp.appendChild(rotulo);
+        resp.appendChild(document.createTextNode(f.resposta));
+        sec.appendChild(resp);
+      }
+      var obrigado = document.createElement('p');
+      obrigado.className = 'nov-feedback-obrigado';
+      obrigado.textContent = 'Obrigado por ajudar a melhorar o sistema.';
+      sec.appendChild(obrigado);
+      corpo.appendChild(sec);
+    });
+    overlay.style.display = 'flex';
+  }
+  function fecharNovidades() {
+    var overlay = document.getElementById('nov_overlay');
+    if (overlay) overlay.style.display = 'none';
+    if (novidadesComFeedback) {
+      novidadesComFeedback = false;
+      fetch('/api/novidades/visto', { method: 'POST', credentials: 'same-origin' }).catch(function() {});
+    }
+  }
+  function fecharNovidadesFundo(el) { if (window.event && window.event.target === el) fecharNovidades(); }
+  document.addEventListener('keydown', function(ev) {
+    var ov = document.getElementById('nov_overlay');
+    if (ev.key === 'Escape' && ov && ov.style.display !== 'none') fecharNovidades();
+  });

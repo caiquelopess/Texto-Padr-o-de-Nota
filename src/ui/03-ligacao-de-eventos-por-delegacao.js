@@ -21,6 +21,7 @@
     fecharLembrete: fecharLembrete, verPendencias: verPendencias, ativarAvisosNavegador: ativarAvisosNavegador,
     gerarDeclaracao: gerarDeclaracao, limparDeclaracao: limparDeclaracao, imprimirDeclaracao: imprimirDeclaracao, toggleDeclEncerramento: toggleDeclEncerramento,
     abrirHistorico: abrirHistorico, fecharHistorico: fecharHistorico, fecharHistoricoFundo: fecharHistoricoFundo,
+    fecharNovidades: fecharNovidades, fecharNovidadesFundo: fecharNovidadesFundo,
     renderHistorico: renderHistorico, histCopiarNota: histCopiarNota, histCopiarAgenda: histCopiarAgenda,
     histAbrir: histAbrir, histExcluir: histExcluir, limparHistorico: limparHistorico, exportarHistorico: exportarHistorico
   };

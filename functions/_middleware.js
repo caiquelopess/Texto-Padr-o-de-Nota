@@ -63,11 +63,20 @@ import {
 } from './_lib/telas-modelos.js';
 
 const COOKIE = '__Host-tp_sessao';
+// Content-Security-Policy: o app só carrega recursos do próprio site. O JS vem
+// embutido no HTML (bundle único, funciona offline), por isso 'unsafe-inline' no
+// script — mesmo assim o CSP bloqueia script externo, eval, plugins, base-uri,
+// envio de formulário para fora e enquadramento (clickjacking). data:/blob: são
+// para imagens (avatares/logos) e para as prévias/impressão em iframe.
+const CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const SEGURANCA = {
   'x-frame-options': 'DENY',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'same-origin',
   'strict-transport-security': 'max-age=31536000',
+  'content-security-policy': CSP,
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
 };
 
 const html = (corpo, status = 200, extras = {}) =>
@@ -345,6 +354,7 @@ async function entregarFormulario(env, id, baixar) {
       ...SEGURANCA,
       // a prévia abre dentro do próprio site (iframe), então aqui o site pode emoldurar
       'x-frame-options': 'SAMEORIGIN',
+      'content-security-policy': "default-src 'none'; img-src 'self'; frame-ancestors 'self'",
       'content-type': meta.tipo,
       'content-disposition': `${baixar ? 'attachment' : 'inline'}; filename="${nomeDoArquivo(meta.nome, meta.tipo)}"`,
       'cache-control': 'private, max-age=300',

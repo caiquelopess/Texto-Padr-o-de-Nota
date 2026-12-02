@@ -68,6 +68,11 @@ body.entrada input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(232,
 .login-marca{display:flex;align-items:center;gap:12px;margin:0 0 2px}
 .login-marca h1{margin:0}
 .login-logo{width:40px;height:40px;display:block;flex:none}
+.erro-pagina{text-align:center}
+.erro-codigo{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--neon);background:var(--realce);border:1px solid var(--borda);padding:4px 12px;border-radius:999px;margin:0 0 12px}
+.erro-pagina h1{margin:0 0 6px}
+.erro-pagina .sub{margin:0}
+.erro-pagina .btn{margin-top:20px;width:auto;padding:12px 22px}
 `;
 
 const pagina = (titulo, corpo, largo = false) => `<!doctype html>
@@ -109,6 +114,14 @@ ${erro ? `<p class="erro" role="alert">${esc(erro)}</p>` : ''}${ok ? `<p class="
 <label for="nova">Nova senha (mínimo 4 caracteres)</label><input id="nova" name="nova" type="password" autocomplete="new-password" minlength="4" required>
 <label for="confirma">Repita a nova senha</label><input id="confirma" name="confirma" type="password" autocomplete="new-password" minlength="4" required>
 <button type="submit">Salvar nova senha</button></form>${AVISO_SENHA}`,
+  );
+}
+
+// Página de erro com a identidade do app (clara, Logos). Sem detalhes técnicos.
+export function telaErro({ codigo = '', titulo = 'Algo deu errado', mensagem = '', link = '/', rotulo = 'Voltar ao sistema' } = {}) {
+  return pagina(
+    titulo,
+    `<div class="erro-pagina">${codigo ? `<span class="erro-codigo">Erro ${esc(String(codigo))}</span>` : ''}<h1>${esc(titulo)}</h1>${mensagem ? `<p class="sub">${esc(mensagem)}</p>` : ''}${link ? `<a class="btn" href="${esc(link)}">${esc(rotulo)}</a>` : ''}</div>`,
   );
 }
 

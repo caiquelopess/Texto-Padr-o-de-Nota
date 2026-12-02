@@ -49,7 +49,7 @@ import { modeloDoFormulario } from './_lib/modelos-form.js';
 import { PERFIS, perfilDe, perfisQuePodeCriar, pode, podeGerenciar } from './_lib/permissoes.js';
 import { MODELOS_SISTEMA, RASCUNHOS_PRONTOS, SERVICOS_EMBUTIDOS } from './_lib/servicos-embutidos.js';
 import { listarSugestoes, validarSugestao } from './_lib/sugestoes.js';
-import { telaAdmin, telaAuditoria, telaFormularios, telaLogin, telaPainel, telaSugestoes, telaTrocarSenha } from './_lib/telas.js';
+import { telaAdmin, telaAuditoria, telaErro, telaFormularios, telaLogin, telaPainel, telaSugestoes, telaTrocarSenha } from './_lib/telas.js';
 import {
   SCRIPTS_ATIVOS,
   telaAtendimento,
@@ -104,7 +104,7 @@ const ehGestor = (env, usuario) => usuario === normalizarUsuario(env.ADMIN_USUAR
 
 const perfil = (env, reg) => perfilDe(reg, normalizarUsuario(env.ADMIN_USUARIO));
 const proibido = (texto = 'Seu perfil não tem acesso a esta área.') =>
-  html(`<!doctype html><meta charset="utf-8"><p>${texto}</p><p><a href="/">Voltar ao sistema</a></p>`, 403);
+  html(telaErro({ codigo: 403, titulo: 'Acesso restrito', mensagem: texto, link: '/', rotulo: 'Voltar ao sistema' }), 403);
 
 function configurado(env) {
   return env.USUARIOS && env.SEGREDO_SESSAO && env.SEGREDO_SESSAO.length >= 32 && env.ADMIN_USUARIO && env.ADMIN_SENHA;
@@ -563,7 +563,7 @@ async function adminModelo(request, env, reg, id, url) {
   await garantirEsquema(db);
   const ctx = { usuario: reg.usuario, perfil: meu };
   let registro = await lerModelo(db, id);
-  if (!registro) return html('<!doctype html><meta charset="utf-8"><p>Modelo não encontrado.</p><p><a href="/admin/modelos">Voltar</a></p>', 404);
+  if (!registro) return html(telaErro({ codigo: 404, titulo: 'Modelo não encontrado', mensagem: 'Este modelo não existe ou foi removido.', link: '/admin/modelos', rotulo: 'Voltar aos modelos' }), 404);
   const tela = async (msg = {}) =>
     html(
       telaEditorModelo({ ...ctx, categorias: await categoriasEmUso(db), registro: msg.registro || registro, versoes: await listarVersoes(db, id), ...msg }),
@@ -762,7 +762,7 @@ async function adminBackups(request, env, reg, url) {
   const m = /^\/admin\/backups\/(\d+)\/baixar$/.exec(url.pathname);
   if (m) {
     const b = await lerBackup(db, Number(m[1]));
-    if (!b) return html('<!doctype html><meta charset="utf-8"><p>Backup não encontrado.</p>', 404);
+    if (!b) return html(telaErro({ codigo: 404, titulo: 'Backup não encontrado', mensagem: 'Este backup não existe mais.', link: '/admin/backups', rotulo: 'Voltar aos backups' }), 404);
     await registrar(env.USUARIOS, reg.usuario, `Baixou o backup #${b.id}`, 'backups');
     return new Response(b.conteudo, {
       headers: {
@@ -852,11 +852,17 @@ export async function onRequest(context) {
 
   if (!configurado(env)) {
     return html(
-      '<!doctype html><meta charset="utf-8"><p>Login ainda não configurado no Cloudflare (USUARIOS, SEGREDO_SESSAO, ADMIN_USUARIO, ADMIN_SENHA).</p>',
+      telaErro({
+        codigo: 503,
+        titulo: 'Em configuração',
+        mensagem: 'O acesso ainda não foi configurado no Cloudflare (USUARIOS, SEGREDO_SESSAO, ADMIN_USUARIO, ADMIN_SENHA). Fale com o responsável pelo sistema.',
+        link: '',
+      }),
       503,
     );
   }
-  if (request.method === 'POST' && !mesmaOrigem(request)) return html('Origem não permitida.', 403);
+  if (request.method === 'POST' && !mesmaOrigem(request))
+    return html(telaErro({ codigo: 403, titulo: 'Pedido recusado', mensagem: 'Este pedido não veio do próprio site.', link: '/', rotulo: 'Voltar ao sistema' }), 403);
 
   if (caminho === '/entrar') {
     if (request.method === 'POST') return entrar(request, env);
@@ -899,7 +905,7 @@ export async function onRequest(context) {
   }
   if (caminho.startsWith('/admin/modelos/')) {
     const id = caminho.slice('/admin/modelos/'.length).replace(/\/comparar$/, '');
-    if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(id)) return html('<!doctype html><meta charset="utf-8"><p>Modelo não encontrado.</p>', 404);
+    if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(id)) return html(telaErro({ codigo: 404, titulo: 'Modelo não encontrado', mensagem: 'Este endereço de modelo não é válido.', link: '/admin/modelos', rotulo: 'Voltar aos modelos' }), 404);
     return adminModelo(request, env, reg, id, url);
   }
   if (caminho === '/api/modelos') {

@@ -63,6 +63,23 @@ test('deferido não tem texto de resposta; dados ausentes viram XXXXX; serviço 
   assert.ok(t.includes('Caro Cliente, a Neoenergia XXXXX informa:\n\nSeu protocolo de atendimento é: XXXXX.'));
 });
 
+test('deferimento parcial: orienta o próximo atendente a pagar as faturas do período (sem acordo)', () => {
+  const p = respGerar({ resultado: 'Deferido parcial', servico: 'Reativação', vencDe: '03/2025', vencAte: '08/2025' });
+  assert.ok(p.startsWith('Título: REATIVAÇÃO – ISENÇÃO DEFERIDA PARCIALMENTE'));
+  assert.ok(p.includes('as faturas com vencimento de 03/2025 a 08/2025 precisam ser pagas'));
+  assert.ok(p.includes('cartão de crédito/débito, Pix ou casa lotérica'));
+  assert.ok(p.includes('prosseguir com a Reativação'));
+  assert.ok(!/acordo|parcelad/i.test(p));
+  // sem período preenchido: placeholders, mas não quebra
+  assert.ok(respGerar({ resultado: 'Deferido parcial', servico: 'x' }).includes('de XX/XXXX a XX/XXXX'));
+  // validação: exige serviço e o período
+  assert.deepEqual(respValidar({ resultado: 'Deferido parcial' }), [
+    'Escolha o serviço (Troca de Titularidade ou Reativação).',
+    'Informe o vencimento das faturas que devem ser pagas (de … até …).',
+  ]);
+  assert.deepEqual(respValidar({ resultado: 'Deferido parcial', servico: 'Reativação', vencDe: '03/2025', vencAte: '08/2025' }), []);
+});
+
 test('motivos novos: ilegível, sem data, pendência na Receita e débito de responsabilidade', () => {
   const il = respGerar({ ...BASE, motivos: ['documento_ilegivel'], documento: 'contrato de locação' });
   assert.ok(il.includes('o documento contrato de locação anexado em sua solicitação está ilegível'));
@@ -89,7 +106,7 @@ test('motivos novos: ilegível, sem data, pendência na Receita e débito de res
 
 test('validação', () => {
   assert.deepEqual(respValidar({}), [
-    'Escolha o resultado (Deferido ou Indeferido).',
+    'Escolha o resultado (Deferido, Deferido parcial ou Indeferido).',
     'Escolha o serviço (Troca de Titularidade ou Reativação).',
     'Informe o protocolo de atendimento.',
     'Escolha a distribuidora.',

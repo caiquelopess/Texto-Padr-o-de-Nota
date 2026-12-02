@@ -158,15 +158,23 @@ function cabecalho(d) {
 }
 
 // Confere os dados da resposta. Retorna a lista de erros (vazia = pode gerar).
+export const RESP_RESULTADOS = ['Deferido', 'Deferido parcial', 'Indeferido'];
+
 export function respValidar(d = {}) {
   const erros = [];
-  if (!['Deferido', 'Indeferido'].includes(d.resultado)) erros.push('Escolha o resultado (Deferido ou Indeferido).');
-  if (d.resultado === 'Deferido') return erros; // deferido: sem texto de resposta (o serviço segue com o texto padrão)
+  if (!RESP_RESULTADOS.includes(d.resultado)) erros.push('Escolha o resultado (Deferido, Deferido parcial ou Indeferido).');
+  if (d.resultado === 'Deferido') return erros; // deferido total: sem texto (o serviço segue com o texto padrão)
   if (!RESP_SERVICOS.includes(d.servico)) erros.push('Escolha o serviço (Troca de Titularidade ou Reativação).');
+  if (d.resultado === 'Deferido parcial') {
+    // parcial: sem acordo — o cliente paga as faturas do período; orienta o próximo atendente
+    if (!String(d.vencDe || '').trim() || !String(d.vencAte || '').trim()) erros.push('Informe o vencimento das faturas que devem ser pagas (de … até …).');
+    return erros;
+  }
+  // Indeferido (protocolo/distribuidora valem também quando o resultado ainda não foi escolhido)
   if (!String(d.protocolo || '').trim()) erros.push('Informe o protocolo de atendimento.');
   if (!RESP_DISTRIBUIDORAS.includes(d.distribuidora)) erros.push('Escolha a distribuidora.');
-  const ids = [].concat(d.motivos || []);
   if (d.resultado === 'Indeferido') {
+    const ids = [].concat(d.motivos || []);
     const motivos = RESP_INDEFERIMENTOS.filter((m) => ids.includes(m.id));
     if (!motivos.length) erros.push('Marque pelo menos um motivo do indeferimento.');
     if (motivos.some((m) => m.precisaDocumento) && !String(d.documento || '').trim())
@@ -183,7 +191,17 @@ export function respGerar(d = {}) {
   const dados = { ...d, servico: RESP_SERVICOS.includes(d.servico) ? d.servico : RESP_SERVICOS[0] };
   const ids = [].concat(d.motivos || []);
   const servicoTitulo = dados.servico.toUpperCase();
-  if (d.resultado !== 'Indeferido') return ''; // deferido: o serviço segue com o texto padrão
+  if (d.resultado === 'Deferido parcial') {
+    // orientação para o próximo atendente (vai na Agenda): paga as faturas do período, sem acordo
+    const de = String(d.vencDe || '').trim() || 'XX/XXXX';
+    const ate = String(d.vencAte || '').trim() || 'XX/XXXX';
+    return (
+      `Título: ${servicoTitulo} – ISENÇÃO DEFERIDA PARCIALMENTE\n\n` +
+      `Orientação ao próximo atendente: as faturas com vencimento de ${de} a ${ate} precisam ser pagas ` +
+      `(cartão de crédito/débito, Pix ou casa lotérica) para prosseguir com a ${dados.servico}. As demais foram isentas.`
+    );
+  }
+  if (d.resultado !== 'Indeferido') return ''; // deferido total: o serviço segue com o texto padrão
   const motivos = RESP_INDEFERIMENTOS.filter((m) => ids.includes(m.id));
   if (!motivos.length) return '';
   // só pendência do cliente (não é indeferimento de fato): o título diz "NÃO CONCLUÍDA"

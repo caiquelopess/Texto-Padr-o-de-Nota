@@ -126,8 +126,16 @@ export async function restaurarBackup(db, kv, id, por, { perfis = false } = {}) 
   if (problemas.length) return { ok: false, problemas };
   const antes = await criarBackup(db, kv, 'antes-de-restaurar', por);
   const d = JSON.parse(b.conteudo);
+  // Lista branca: os nomes de coluna vêm SEMPRE do esquema conhecido, nunca das
+  // chaves do arquivo de backup — assim um backup adulterado não injeta SQL.
+  const COLUNAS = {
+    modelos: ['id', 'nome', 'categoria', 'status', 'rascunho', 'versao_publicada', 'revisao', 'aguardando', 'criado_em', 'criado_por', 'alterado_em', 'alterado_por', 'exclusao_solicitada'],
+    modelo_versoes: ['modelo_id', 'versao', 'conteudo', 'checksum', 'publicado_em', 'publicado_por'],
+    atendimento: ['id', 'rascunho', 'versao_publicada', 'revisao', 'aguardando', 'alterado_em', 'alterado_por'],
+    atendimento_versoes: ['versao', 'conteudo', 'checksum', 'publicado_em', 'publicado_por'],
+  };
   const ins = (tabela, linha) => {
-    const cols = Object.keys(linha);
+    const cols = COLUNAS[tabela].filter((c) => c in linha);
     return db.prepare(`INSERT INTO ${tabela} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`).bind(...cols.map((c) => linha[c]));
   };
   await db.batch([

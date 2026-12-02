@@ -85,13 +85,42 @@ test('pendência deferida: registra sem texto de resposta (serviço segue com o 
   });
   await page.locator('#painel_pend button', { hasText: 'Responder' }).first().click();
   const px = await page.evaluate(() => document.querySelector('[id^="pres_"][id$="_res"]').id.replace(/res$/, ''));
-  await expect(page.locator(`#${px}def_info`)).toContainText('Execute o serviço');
+  await expect(page.locator(`#${px}def_info`)).toContainText('gere o serviço');
   await expect(page.locator(`#${px}prot`)).toBeHidden();
   await page.locator('#painel_pend button', { hasText: 'Confirmar resposta' }).click();
   await expect(page.locator('#toastAviso')).toContainText('Pendência respondida: Deferido');
   const pd = await page.evaluate(() => window.pendLer()[0]);
   expect(pd.resultado).toBe('Deferido');
   expect(pd.respostaTexto).toBe('');
+});
+
+test('pendência deferida parcial: prévia ao vivo e orientação de pagamento na Agenda', async ({ page }) => {
+  await page.evaluate(() => {
+    window.criarPendenciaAuto('isencao', {
+      origem: 'Reativação com Análise de Isenção de Débitos',
+      solicitante: 'João',
+      cc: '7000000003',
+      doc: '12345678901',
+      texto: 'x',
+    });
+    window.mostrarAbaPrincipal('pend');
+    window.renderPendencias();
+  });
+  await page.locator('#painel_pend button', { hasText: 'Responder' }).first().click();
+  const px = await page.evaluate(() => document.querySelector('[id^="pres_"][id$="_res"]').id.replace(/res$/, ''));
+  await page.selectOption(`#${px}res`, 'Deferido parcial');
+  await page.fill(`#${px}vde`, '03/2025');
+  await page.fill(`#${px}vate`, '08/2025');
+  // prévia ao vivo, sem precisar gerar/copiar
+  await expect(page.locator(`#${px}previa`)).toContainText('ISENÇÃO DEFERIDA PARCIALMENTE');
+  await expect(page.locator(`#${px}previa`)).toContainText('de 03/2025 a 08/2025 precisam ser pagas');
+  await expect(page.locator(`#${px}previa`)).toContainText('Pix ou casa lotérica');
+  await expect(page.locator(`#${px}prot`)).toBeHidden(); // campos de indeferimento escondidos
+  await page.locator('#painel_pend button', { hasText: 'Confirmar resposta' }).click();
+  await expect(page.locator('#toastAviso')).toContainText('Deferido parcial');
+  const pd = await page.evaluate(() => window.pendLer()[0]);
+  expect(pd.resultado).toBe('Deferido parcial');
+  expect(pd.respostaTexto).toContain('03/2025 a 08/2025');
 });
 
 test('serviço avulso: só indeferimento (sem escolha de resultado)', async ({ page }) => {

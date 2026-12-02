@@ -317,45 +317,55 @@
   function respCamposHtml(px, ini, soIndeferido) {
     ini = ini || {};
     var dist = ini.distribuidora; try { dist = dist || localStorage.getItem(RESP_DIST_CHAVE); } catch (e) {}
-    var ind = ' ' + px + 'ind';
+    var ind = ' ' + px + 'ind';        // só Indeferido
+    var naodef = ' ' + px + 'naodef';  // Indeferido ou Deferido parcial
+    var parc = ' ' + px + 'parc';      // só Deferido parcial
     var motivos = RESP_INDEFERIMENTOS.map(function(m) {
       return '<label class="resp-motivo"><input type="checkbox" class="' + px + 'mot" value="' + m.id + '" data-change="respAtualizar(\'' + px + '\')"> ' + pEsc(m.nome) + '</label>';
     }).join('');
     return (soIndeferido
         ? '<input type="hidden" id="' + px + 'res" value="Indeferido">'
-        : '<div class="full"><label>Resultado *</label><select id="' + px + 'res" data-change="respAtualizar(\'' + px + '\')"><option value="Deferido">Deferido</option><option value="Indeferido">Indeferido</option></select></div>' +
-          '<div class="full alert-box resp-aviso" id="' + px + 'def_info">✅ <b>Deferido:</b> a solicitação é atendida, sem texto de resposta. Execute o serviço (' +
-          'Troca de Titularidade ou Reativação) com o texto padrão dele e registre aqui a data da resposta.</div>') +
-      '<div class="' + ind + '"><label>Serviço *</label><select id="' + px + 'serv">' + respOpcoes(RESP_SERVICOS, ini.servico) + '</select></div>' +
+        : '<div class="full"><label>Resultado *</label><select id="' + px + 'res" data-change="respAtualizar(\'' + px + '\')"><option value="Deferido">Deferido</option><option value="Deferido parcial">Deferido parcial</option><option value="Indeferido">Indeferido</option></select></div>' +
+          '<div class="full alert-box resp-aviso" id="' + px + 'def_info">✅ <b>Deferido:</b> a isenção foi concedida, sem texto de resposta. Vá à aba <b>Agenda e Nota</b> e gere o serviço (Troca de Titularidade ou Reativação), se ainda não fez, e registre a data aqui.</div>' +
+          '<div class="full' + parc + '"><label>Faturas a pagar — vencimento <span class="resp-dica">(sem acordo; as demais ficam isentas)</span></label>' +
+            '<div class="resp-periodo"><input type="text" id="' + px + 'vde" placeholder="de (ex.: 03/2025)" data-input="respAtualizar(\'' + px + '\')"><span>até</span><input type="text" id="' + px + 'vate" placeholder="até (ex.: 08/2025)" data-input="respAtualizar(\'' + px + '\')"></div></div>') +
+      '<div class="' + naodef + '"><label>Serviço *</label><select id="' + px + 'serv" data-change="respAtualizar(\'' + px + '\')">' + respOpcoes(RESP_SERVICOS, ini.servico) + '</select></div>' +
       '<div class="' + ind + '"><label>Distribuidora *</label><select id="' + px + 'dist">' + respOpcoes(RESP_DISTRIBUIDORAS, dist || 'Coelba') + '</select></div>' +
-      '<div class="full' + ind + '"><label>Protocolo de atendimento *</label><input type="text" id="' + px + 'prot" value="' + pEsc(ini.protocolo || '') + '" placeholder="Nº do protocolo" required></div>' +
+      '<div class="full' + ind + '"><label>Protocolo de atendimento *</label><input type="text" id="' + px + 'prot" value="' + pEsc(ini.protocolo || '') + '" placeholder="Nº do protocolo" data-input="respAtualizar(\'' + px + '\')" required></div>' +
       '<div class="full' + ind + '"><label>Motivos do indeferimento * <span class="resp-dica">(marque um ou mais: os textos são combinados)</span></label><div class="resp-motivos" data-um-obrigatorio>' + motivos + '</div></div>' +
-      '<div class="full" id="' + px + 'doc_box"><label>Documento não identificado ou ilegível *</label><input type="text" id="' + px + 'doc" placeholder="Ex: RG, contrato de locação"></div>' +
+      '<div class="full" id="' + px + 'doc_box"><label>Documento não identificado ou ilegível *</label><input type="text" id="' + px + 'doc" placeholder="Ex: RG, contrato de locação" data-input="respAtualizar(\'' + px + '\')"></div>' +
       // orientações de cada motivo: aparecem quando ele é marcado
       RESP_INDEFERIMENTOS.filter(function(m) { return m.aviso; }).map(function(m) {
         return '<div class="full alert-box resp-aviso" id="' + px + 'aviso_' + m.id + '"><b>⚠️ ' + pEsc(m.nome) + ':</b> ' + pEsc(m.aviso) + '</div>';
       }).join('') +
-      '<div class="full" id="' + px + 'conf_box"><label class="resp-motivo resp-confirma"><input type="checkbox" id="' + px + 'conf"> ' +
-        pEsc((RESP_INDEFERIMENTOS.filter(function(m) { return m.confirmacao; })[0] || {}).confirmacao || '') + '</label></div>';
+      '<div class="full" id="' + px + 'conf_box"><label class="resp-motivo resp-confirma"><input type="checkbox" id="' + px + 'conf" data-change="respAtualizar(\'' + px + '\')"> ' +
+        pEsc((RESP_INDEFERIMENTOS.filter(function(m) { return m.confirmacao; })[0] || {}).confirmacao || '') + '</label></div>' +
+      '<div class="full"><label>Prévia do texto <span class="resp-dica">(atualiza enquanto você preenche)</span></label><pre class="resp-previa" id="' + px + 'previa"></pre></div>';
   }
   function respLer(px) {
     var g = function(s) { var e = document.getElementById(px + s); return e ? e.value : ''; };
     var motivos = [].slice.call(document.querySelectorAll('.' + px + 'mot:checked')).map(function(c) { return c.value; });
     var conf = document.getElementById(px + 'conf');
-    return { resultado: g('res'), servico: g('serv'), distribuidora: g('dist'), protocolo: g('prot').trim(), motivos: motivos, documento: g('doc').trim(), confirmado: !!(conf && conf.checked) };
+    return { resultado: g('res'), servico: g('serv'), distribuidora: g('dist'), protocolo: g('prot').trim(), motivos: motivos, documento: g('doc').trim(), confirmado: !!(conf && conf.checked), vencDe: g('vde').trim(), vencAte: g('vate').trim() };
   }
   function respAtualizar(px) {
-    var d = respLer(px), def = d.resultado === 'Deferido';
+    var d = respLer(px);
+    var def = d.resultado === 'Deferido', parc = d.resultado === 'Deferido parcial', ind = d.resultado === 'Indeferido';
     var mostra = function(s, v) { var e = document.getElementById(px + s); if (e) e.style.display = v ? '' : 'none'; };
     mostra('def_info', def);
-    document.querySelectorAll('.' + px + 'ind').forEach(function(e) { e.style.display = def ? 'none' : ''; });
-    var marcados = def ? [] : RESP_INDEFERIMENTOS.filter(function(m) { return d.motivos.indexOf(m.id) >= 0; });
+    document.querySelectorAll('.' + px + 'naodef').forEach(function(e) { e.style.display = def ? 'none' : ''; });
+    document.querySelectorAll('.' + px + 'ind').forEach(function(e) { e.style.display = ind ? '' : 'none'; });
+    document.querySelectorAll('.' + px + 'parc').forEach(function(e) { e.style.display = parc ? '' : 'none'; });
+    var marcados = ind ? RESP_INDEFERIMENTOS.filter(function(m) { return d.motivos.indexOf(m.id) >= 0; }) : [];
     var tem = function(campo) { return marcados.some(function(m) { return m[campo]; }); };
     mostra('doc_box', tem('precisaDocumento')); mostra('conf_box', tem('confirmacao'));
     RESP_INDEFERIMENTOS.forEach(function(m) { if (m.aviso) mostra('aviso_' + m.id, marcados.indexOf(m) >= 0); });
+    var prev = document.getElementById(px + 'previa');
+    if (prev) { var t = respGerar(d); prev.textContent = t || (def ? '(Deferido não gera texto — gere o serviço na aba Agenda e Nota)' : '(preencha os campos para ver o texto)'); }
   }
   function respNomes(d) {
     if (d.resultado === 'Deferido') return 'Solicitação atendida (serviço executado com o texto padrão)';
+    if (d.resultado === 'Deferido parcial') return 'Deferido parcial — pagar faturas de ' + (d.vencDe || '?') + ' a ' + (d.vencAte || '?');
     return RESP_INDEFERIMENTOS.filter(function(m) { return d.motivos.indexOf(m.id) >= 0; }).map(function(m) { return m.nome; }).join(' + ');
   }
   function respGuardarDistribuidora(d) { try { localStorage.setItem(RESP_DIST_CHAVE, d.distribuidora); } catch (e) {} }
@@ -384,10 +394,10 @@
     r.pd.respostaTexto = texto; r.pd.respostaData = data; r.pd.respostaTs = Date.now();
     var prazo = data <= r.pd.prazo ? ' (no prazo)' : ' (fora do prazo)';
     pendGravar(r.lista); renderPendencias(); atualizarBadgePendencias();
-    if (!texto) { mostrarAviso('Pendência respondida: Deferido' + prazo + '. Execute o serviço com o texto padrão.', 'ok'); return; }
+    if (!texto) { mostrarAviso('Pendência respondida: Deferido' + prazo + '. Gere o serviço na aba Agenda e Nota, se ainda não fez.', 'ok'); return; }
     respGuardarDistribuidora(d);
     histCopiarTexto(texto);
-    setTimeout(function() { mostrarAviso('Pendência respondida: Indeferido' + prazo + '. Resposta copiada para colar na Agenda.', 'ok'); }, 50);
+    setTimeout(function() { mostrarAviso('Pendência respondida: ' + d.resultado + prazo + '. Texto copiado para colar na Agenda.', 'ok'); }, 50);
   }
   // Serviço "Resposta da Análise de Isenção" (aba Agenda e Nota)
   function montarRespostaIsencao() {

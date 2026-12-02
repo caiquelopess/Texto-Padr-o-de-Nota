@@ -630,6 +630,11 @@
     .resp-aviso { margin: 0; font-size: 13px; }
     .pend-responder .resp-confirma { font-weight: 600; }
     .resp-dica { font-weight: 400; color: var(--muted); }
+    .resp-periodo { display: flex; align-items: center; gap: 8px; }
+    .resp-periodo input { flex: 1; }
+    .resp-periodo span { color: var(--muted); font-size: 13px; flex: none; }
+    .resp-previa { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--text); background: var(--input-bg-soft); border: 1px solid var(--border); border-radius: var(--r-card); padding: 12px 14px; max-height: 260px; overflow-y: auto; min-height: 44px; }
+    .resp-previa:empty::before { content: "(preencha os campos para ver o texto)"; color: var(--muted); }
     .pend-responder label { display: block; font-size: 12px; margin-bottom: 4px; }
     .pend-responder select, .pend-responder input { width: 100%; }
     @media (max-width: 640px) { .pend-responder { grid-template-columns: 1fr; } }

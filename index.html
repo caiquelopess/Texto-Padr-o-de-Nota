@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texto Padrão de Nota — Novo endereço</title>
+<meta name="description" content="A ferramenta Texto Padrão de Nota mudou de endereço. Veja como acessar e favoritar o link novo.">
+<style>
+  /* ===== IDENTIDADE VISUAL: ajuste só estas variáveis ===== */
+  :root {
+    --cor-primaria: #0A2540;
+    --cor-primaria-escura: #14365E;
+    --cor-destaque: #FDE68A;
+    --cor-acao: #16A34A;
+    --cor-acao-escura: #15803D;
+    --cor-fundo: #FAFAF9;
+    --cor-card: #ffffff;
+    --cor-texto: #1C1917;
+    --cor-texto-suave: #57534E;
+    --cor-borda: #E7E5E4;
+    --raio: 14px;
+    --fonte: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --cor-fundo: #0f1722;
+      --cor-card: #172131;
+      --cor-texto: #eef2f7;
+      --cor-texto-suave: #9fb0c3;
+      --cor-borda: #2a3a4f;
+      --cor-primaria: #2b5d94;
+      --cor-primaria-escura: #234e7d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    padding: 20px; background: var(--cor-fundo); color: var(--cor-texto);
+    font-family: var(--fonte); line-height: 1.5;
+  }
+  .card {
+    width: 100%; max-width: 560px; background: var(--cor-card);
+    border: 1px solid var(--cor-borda); border-radius: var(--raio);
+    box-shadow: 0 8px 28px rgba(0,0,0,.08); overflow: hidden;
+  }
+  .topo { background: var(--cor-primaria); color: #fff; padding: 18px 24px; font-weight: 700; letter-spacing: .2px; }
+  .corpo { padding: 24px; }
+  .aviso {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: color-mix(in srgb, var(--cor-destaque) 18%, transparent);
+    border-left: 4px solid var(--cor-destaque);
+    padding: 14px 16px; border-radius: 10px; margin-bottom: 20px;
+  }
+  .aviso strong { display: block; margin-bottom: 2px; }
+  h1 { font-size: 1.35rem; margin: 0 0 8px; }
+  p { margin: 0 0 14px; color: var(--cor-texto-suave); }
+  .link-novo {
+    display: block; word-break: break-all; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .9rem; padding: 10px 12px; border: 1px dashed var(--cor-borda);
+    border-radius: 8px; margin-bottom: 16px; color: var(--cor-texto);
+  }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .btn {
+    appearance: none; border: 0; cursor: pointer; text-decoration: none; text-align: center;
+    padding: 12px 18px; border-radius: 10px; font: inherit; font-weight: 600;
+    flex: 1 1 200px;
+  }
+  .btn-primario { background: var(--cor-acao); color: #fff; }
+  .btn-primario:hover { background: var(--cor-acao-escura); }
+  .btn-sec { background: transparent; color: var(--cor-texto); border: 1px solid var(--cor-borda); }
+  .btn-sec:hover { border-color: var(--cor-primaria); }
+  .btn:focus-visible, .aba:focus-visible, summary:focus-visible { outline: 3px solid var(--cor-destaque); outline-offset: 2px; }
+  details { border: 1px solid var(--cor-borda); border-radius: 10px; padding: 0 16px; }
+  summary { cursor: pointer; font-weight: 700; padding: 14px 0; }
+  details[open] summary { border-bottom: 1px solid var(--cor-borda); margin-bottom: 14px; }
+  .abas { display: flex; gap: 8px; margin-bottom: 12px; }
+  .aba {
+    flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--cor-borda);
+    background: transparent; color: var(--cor-texto); font: inherit; cursor: pointer;
+  }
+  .aba[aria-selected="true"] { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
+  ol { margin: 0 0 16px; padding-left: 22px; }
+  ol li { margin-bottom: 8px; }
+  kbd {
+    background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 6px; font-size: .85em;
+  }
+  [hidden] { display: none !important; }
+  .nota { font-size: .85rem; color: var(--cor-texto-suave); margin: 18px 0 0; }
+  .nota a { color: var(--cor-primaria); font-weight: 600; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="topo">Texto Padrão de Nota</div>
+    <div class="corpo">
+      <div class="aviso" role="status">
+        <span aria-hidden="true">⚠️</span>
+        <div>
+          <strong>Esta ferramenta mudou de endereço</strong>
+          O link que você usou não abre mais a ferramenta. Use o endereço novo abaixo.
+        </div>
+      </div>
+
+      <h1>Acesse pelo novo link</h1>
+      <p>Você pode ir direto para a ferramenta ou, se preferir, salvar o endereço novo nos favoritos antes.</p>
+
+      <!-- TROQUE o href abaixo pelo endereço novo do login -->
+      <a id="novo-link" class="link-novo" href="https://SEU-NOVO-LINK.exemplo/login" rel="noopener noreferrer"></a>
+
+      <div class="acoes">
+        <a id="ir" class="btn btn-primario" href="https://SEU-NOVO-LINK.exemplo/login" rel="noopener noreferrer">Ir para o novo link</a>
+        <button id="copiar" class="btn btn-sec" type="button">Copiar link</button>
+      </div>
+
+      <details>
+        <summary>Como favoritar o link novo</summary>
+        <div class="abas" role="tablist" aria-label="Dispositivo">
+          <button class="aba" role="tab" id="aba-pc" aria-controls="painel-pc" aria-selected="true">Computador</button>
+          <button class="aba" role="tab" id="aba-cel" aria-controls="painel-cel" aria-selected="false">Celular</button>
+        </div>
+
+        <div id="painel-pc" role="tabpanel" aria-labelledby="aba-pc">
+          <ol>
+            <li>Clique em <strong>Ir para o novo link</strong> e espere a página abrir.</li>
+            <li>Pressione <kbd>Ctrl</kbd> + <kbd>D</kbd> (no Mac, <kbd>⌘</kbd> + <kbd>D</kbd>).</li>
+            <li>Confirme em <strong>Concluído</strong>.</li>
+            <li>Apague o favorito antigo para não abrir o link errado.</li>
+          </ol>
+        </div>
+
+        <div id="painel-cel" role="tabpanel" aria-labelledby="aba-cel" hidden>
+          <ol>
+            <li>Abra o novo link.</li>
+            <li><strong>Android (Chrome):</strong> toque em <kbd>⋮</kbd> e depois em <strong>☆ Adicionar aos favoritos</strong>.</li>
+            <li><strong>iPhone (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar aos favoritos</strong>.</li>
+            <li>Remova o favorito antigo.</li>
+          </ol>
+        </div>
+      </details>
+
+      <p class="nota">Você não será redirecionado automaticamente. Escolha quando quiser ir.<br>Quer só conhecer o projeto? <a href="demo.html">Veja a demonstração</a> (dados fictícios).</p>
+    </div>
+  </main>
+
+<script>
+  (function () {
+    var ir = document.getElementById('ir');
+    var texto = document.getElementById('novo-link');
+    var copiar = document.getElementById('copiar');
+    var url = ir.href;
+
+    texto.textContent = url;
+
+    copiar.addEventListener('click', function () {
+      function ok() {
+        copiar.textContent = 'Link copiado!';
+        setTimeout(function () { copiar.textContent = 'Copiar link'; }, 2000);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(ok, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(texto);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand('copy'); ok(); } catch (e) { /* o texto fica selecionado */ }
+      }
+    });
+
+    var abas = [
+      { aba: document.getElementById('aba-pc'), painel: document.getElementById('painel-pc') },
+      { aba: document.getElementById('aba-cel'), painel: document.getElementById('painel-cel') }
+    ];
+    abas.forEach(function (item) {
+      item.aba.addEventListener('click', function () {
+        abas.forEach(function (o) {
+          var ativa = o === item;
+          o.aba.setAttribute('aria-selected', ativa);
+          o.painel.hidden = !ativa;
+        });
+      });
+    });
+
+    // Abre já na aba certa se for celular
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) abas[1].aba.click();
+  })();
+</script>
+</body>
+</html>

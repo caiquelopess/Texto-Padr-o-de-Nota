@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texto Padrão de Nota — Demonstração</title>
+<meta name="description" content="Demonstração do gerador de textos padronizados. Dados e modelos fictícios.">
+<style>
+  :root {
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --primary: #0A2540; --primary-hover: #14365E; --primary-soft: #E8EEF4;
+    --accent: #16A34A; --accent-hover: #15803D;
+    --warning: #92400E; --warning-bg: #FEF3C7; --warning-border: #FDE68A;
+    --danger: #B42318; --danger-bg: #FEF2F2; --danger-border: #FECACA;
+    --bg: #FAFAF9; --card-bg: #FFFFFF; --surface: #F5F5F4;
+    --text: #1C1917; --muted: #57534E; --border: #E7E5E4; --border-strong: #A8A29E;
+    --r-control: 6px; --r-card: 8px; --r-panel: 12px;
+    --shadow-subtle: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.5; }
+  header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
+  .selo { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border);
+          font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .4px; }
+  .faixa { background: var(--primary-soft); border-bottom: 1px solid var(--border); padding: 10px 20px; font-size: .88rem; color: var(--primary); }
+  .faixa a { color: var(--primary); font-weight: 600; }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .painel { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--r-panel); box-shadow: var(--shadow-subtle); padding: 18px; }
+  .painel h2 { font-size: 1rem; margin: 0 0 14px; color: var(--primary); }
+  label { display: block; font-weight: 600; font-size: .85rem; margin: 12px 0 4px; }
+  label .obr { color: var(--danger); }
+  input, select, textarea {
+    width: 100%; font: inherit; padding: 9px 10px; border: 1px solid var(--border-strong);
+    border-radius: var(--r-control); background: #fff; color: var(--text);
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(10,37,64,.35); outline-offset: 1px; }
+  .invalido { border-color: var(--danger); background: var(--danger-bg); }
+  .aviso { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning);
+           padding: 10px 12px; border-radius: var(--r-card); font-size: .88rem; margin-bottom: 4px; }
+  .erro { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
+          padding: 10px 12px; border-radius: var(--r-card); font-size: .88rem; margin-top: 12px; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: var(--r-control); padding: 10px 16px; cursor: pointer; }
+  .b-prim { background: var(--accent); color: #fff; } .b-prim:hover { background: var(--accent-hover); }
+  .b-sec { background: #fff; color: var(--primary); border: 1px solid var(--border-strong); } .b-sec:hover { background: var(--surface); }
+  pre#saida { font-family: var(--font-mono); font-size: .85rem; white-space: pre-wrap; word-break: break-word;
+              background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
+              padding: 12px; min-height: 150px; margin: 0; }
+  .vazio { color: var(--muted); font-family: var(--font-sans); }
+  .hist-item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: .85rem; }
+  .hist-item button { padding: 3px 10px; font-size: .78rem; }
+  .hist-vazio { color: var(--muted); font-size: .85rem; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff;
+           padding: 10px 18px; border-radius: 999px; font-size: .88rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.on { opacity: 1; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 28px; font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Texto Padrão de Nota</h1>
+  <span class="selo">DEMONSTRAÇÃO · DADOS FICTÍCIOS</span>
+</header>
+<div class="faixa">
+  Esta é uma versão de vitrine, com serviços e textos inventados. A ferramenta real fica em um endereço protegido por login.
+  <a href="index.html">Voltar ao aviso de mudança de endereço</a>
+</div>
+
+<main>
+  <section class="painel" aria-labelledby="t-form">
+    <h2 id="t-form">1. Preencha o atendimento</h2>
+    <label for="servico">Serviço</label>
+    <select id="servico"></select>
+    <div id="aviso-servico"></div>
+    <form id="form" novalidate></form>
+    <div id="erro" class="erro" role="alert" hidden>Preencha os campos obrigatórios destacados.</div>
+    <div class="acoes">
+      <button id="gerar" class="b-prim" type="button">Gerar texto e copiar</button>
+      <button id="limpar" class="b-sec" type="button">Limpar</button>
+    </div>
+  </section>
+
+  <div style="display:grid; gap:20px;">
+    <section class="painel" aria-labelledby="t-saida">
+      <h2 id="t-saida">2. Texto gerado</h2>
+      <pre id="saida" aria-live="polite"><span class="vazio">O texto aparece aqui depois de gerar.</span></pre>
+      <div class="acoes"><button id="copiar" class="b-sec" type="button">Copiar de novo</button></div>
+    </section>
+
+    <section class="painel" aria-labelledby="t-hist">
+      <h2 id="t-hist">Histórico neste navegador</h2>
+      <div id="historico"></div>
+      <div class="acoes"><button id="limpar-hist" class="b-sec" type="button">Limpar histórico</button></div>
+    </section>
+  </div>
+</main>
+<footer>Projeto de demonstração. Nada do que é digitado aqui sai do seu navegador.</footer>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Serviços FICTÍCIOS, só para demonstrar como o gerador funciona.
+  var MODELOS = [
+    {
+      id: 'segunda-via', nome: 'Segunda via de documento', categoria: 'Documentos',
+      aviso: 'Confirme a identidade de quem solicita antes de gerar o texto.',
+      campos: [
+        { id: 'solic', rotulo: 'Solicitante', tipo: 'texto', obrig: true, dica: 'Nome completo' },
+        { id: 'tel', rotulo: 'Telefone', tipo: 'telefone', obrig: true, dica: '(00) 90000-0000' },
+        { id: 'doc', rotulo: 'Documento solicitado', tipo: 'opcao', obrig: true, opcoes: ['Comprovante de cadastro', 'Declaração de vínculo', 'Histórico de atendimentos'] },
+        { id: 'canal', rotulo: 'Entrega', tipo: 'opcao', obrig: true, opcoes: ['E-mail', 'Retirada presencial'] },
+        { id: 'obs', rotulo: 'Observações', tipo: 'area', obrig: false, dica: 'Opcional' }
+      ],
+      gerar: function (v) {
+        return 'SEGUNDA VIA — ' + v.doc.toUpperCase() + '\n' +
+          'Solicitante: ' + v.solic + '\nContato: ' + v.tel + '\nEntrega: ' + v.canal + '\n' +
+          (v.obs ? 'Obs.: ' + v.obs + '\n' : '') + 'Registrado em ' + hoje() + '.';
+      }
+    },
+    {
+      id: 'atualiza-cadastro', nome: 'Atualização de dados cadastrais', categoria: 'Cadastro',
+      aviso: 'Anexe o comprovante antes de concluir a atualização.',
+      campos: [
+        { id: 'solic', rotulo: 'Solicitante', tipo: 'texto', obrig: true, dica: 'Nome completo' },
+        { id: 'tel', rotulo: 'Telefone', tipo: 'telefone', obrig: true, dica: '(00) 90000-0000' },
+        { id: 'campo', rotulo: 'O que será atualizado', tipo: 'opcao', obrig: true, opcoes: ['Telefone', 'E-mail', 'Endereço'] },
+        { id: 'novo', rotulo: 'Novo valor', tipo: 'texto', obrig: true, dica: 'Informe o dado novo' },
+        { id: 'data', rotulo: 'Data do pedido', tipo: 'data', obrig: true }
+      ],
+      gerar: function (v) {
+        return 'ATUALIZAÇÃO CADASTRAL\nSolicitante: ' + v.solic + '\nContato: ' + v.tel + '\n' +
+          'Campo alterado: ' + v.campo + '\nNovo valor: ' + v.novo + '\nData do pedido: ' + dataBR(v.data) + '.';
+      }
+    },
+    {
+      id: 'reclamacao', nome: 'Reclamação de atendimento', categoria: 'Reclamações',
+      aviso: 'Registre o relato com as palavras do cliente.',
+      campos: [
+        { id: 'solic', rotulo: 'Solicitante', tipo: 'texto', obrig: true, dica: 'Nome completo' },
+        { id: 'tel', rotulo: 'Telefone', tipo: 'telefone', obrig: true, dica: '(00) 90000-0000' },
+        { id: 'tipo', rotulo: 'Motivo', tipo: 'opcao', obrig: true, opcoes: ['Demora no atendimento', 'Informação incorreta', 'Prazo não cumprido'] },
+        { id: 'relato', rotulo: 'Relato', tipo: 'area', obrig: true, dica: 'Descreva o que aconteceu' },
+        { id: 'retorno', rotulo: 'Cliente quer retorno?', tipo: 'opcao', obrig: true, opcoes: ['Sim', 'Não'] }
+      ],
+      gerar: function (v) {
+        return 'RECLAMAÇÃO — ' + v.tipo.toUpperCase() + '\nSolicitante: ' + v.solic + '\nContato: ' + v.tel + '\n' +
+          'Relato: ' + v.relato + '\nRetorno ao cliente: ' + v.retorno + '\nRegistrado em ' + hoje() + '.';
+      }
+    }
+  ];
+
+  var CHAVE = 'demo_texto_padrao_historico';
+  var $ = function (id) { return document.getElementById(id); };
+  var modeloAtual = MODELOS[0];
+  var ultimoTexto = '';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function hoje() { var d = new Date(); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function isoHoje() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dataBR(iso) { var p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+
+  function mascaraTel(el) {
+    var n = el.value.replace(/\D/g, '').slice(0, 11), r = n;
+    if (n.length > 10) r = '(' + n.slice(0, 2) + ') ' + n.slice(2, 7) + '-' + n.slice(7);
+    else if (n.length > 6) r = '(' + n.slice(0, 2) + ') ' + n.slice(2, 6) + '-' + n.slice(6);
+    else if (n.length > 2) r = '(' + n.slice(0, 2) + ') ' + n.slice(2);
+    el.value = r;
+  }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    setTimeout(function () { t.classList.remove('on'); }, 1800);
+  }
+
+  function criarCampo(c) {
+    var wrap = document.createDocumentFragment();
+    var lab = document.createElement('label'); lab.setAttribute('for', 'f_' + c.id);
+    lab.textContent = c.rotulo + ' ';
+    if (c.obrig) { var s = document.createElement('span'); s.className = 'obr'; s.textContent = '*'; lab.appendChild(s); }
+    var el;
+    if (c.tipo === 'opcao') {
+      el = document.createElement('select');
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Selecione…'; el.appendChild(o0);
+      c.opcoes.forEach(function (t) { var o = document.createElement('option'); o.value = t; o.textContent = t; el.appendChild(o); });
+    } else if (c.tipo === 'area') {
+      el = document.createElement('textarea');
+    } else {
+      el = document.createElement('input');
+      el.type = c.tipo === 'data' ? 'date' : (c.tipo === 'telefone' ? 'tel' : 'text');
+      if (c.tipo === 'data') el.value = isoHoje();
+      if (c.tipo === 'telefone') el.addEventListener('input', function () { mascaraTel(el); });
+    }
+    el.id = 'f_' + c.id; el.dataset.campo = c.id;
+    if (c.dica) el.placeholder = c.dica;
+    el.addEventListener('input', function () { el.classList.remove('invalido'); });
+    wrap.appendChild(lab); wrap.appendChild(el);
+    return wrap;
+  }
+
+  function montarForm() {
+    var f = $('form'); f.textContent = '';
+    modeloAtual.campos.forEach(function (c) { f.appendChild(criarCampo(c)); });
+    var av = $('aviso-servico'); av.textContent = '';
+    if (modeloAtual.aviso) { var d = document.createElement('div'); d.className = 'aviso'; d.textContent = '⚠️ ' + modeloAtual.aviso; av.appendChild(d); }
+    $('erro').hidden = true;
+  }
+
+  function coletar() {
+    var vals = {}, ok = true;
+    modeloAtual.campos.forEach(function (c) {
+      var el = $('f_' + c.id), v = (el.value || '').trim();
+      vals[c.id] = v;
+      if (c.obrig && !v) { ok = false; el.classList.add('invalido'); }
+    });
+    return ok ? vals : null;
+  }
+
+  function lerHist() { try { return JSON.parse(localStorage.getItem(CHAVE) || '[]'); } catch (e) { return []; } }
+  function gravarHist(l) { try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (e) { /* sem armazenamento: ignora */ } }
+
+  function mostrarTexto(t) {
+    ultimoTexto = t; var p = $('saida'); p.textContent = t;
+  }
+
+  function renderHist() {
+    var box = $('historico'); box.textContent = '';
+    var l = lerHist();
+    if (!l.length) { var v = document.createElement('div'); v.className = 'hist-vazio'; v.textContent = 'Nenhum texto gerado ainda.'; box.appendChild(v); return; }
+    l.forEach(function (it) {
+      var row = document.createElement('div'); row.className = 'hist-item';
+      var s = document.createElement('span'); s.textContent = it.quando + ' — ' + it.nome;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'b-sec'; b.textContent = 'Ver';
+      b.addEventListener('click', function () { mostrarTexto(it.texto); });
+      row.appendChild(s); row.appendChild(b); box.appendChild(row);
+    });
+  }
+
+  function copiar(texto) {
+    if (!texto) return;
+    function ok() { toast('Texto copiado!'); }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(texto).then(ok, function () { toast('Não foi possível copiar'); }); }
+    else {
+      var ta = document.createElement('textarea'); ta.value = texto; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (e) { toast('Não foi possível copiar'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // Início
+  MODELOS.forEach(function (m, i) {
+    var o = document.createElement('option'); o.value = i; o.textContent = m.categoria + ' — ' + m.nome; $('servico').appendChild(o);
+  });
+  $('servico').addEventListener('change', function () { modeloAtual = MODELOS[+this.value]; montarForm(); });
+
+  $('gerar').addEventListener('click', function () {
+    var v = coletar();
+    $('erro').hidden = !!v;
+    if (!v) return;
+    var t = modeloAtual.gerar(v);
+    mostrarTexto(t); copiar(t);
+    var l = lerHist(); l.unshift({ quando: hoje(), nome: modeloAtual.nome, texto: t }); gravarHist(l.slice(0, 5)); renderHist();
+  });
+  $('limpar').addEventListener('click', function () { montarForm(); });
+  $('copiar').addEventListener('click', function () { copiar(ultimoTexto); });
+  $('limpar-hist').addEventListener('click', function () { gravarHist([]); renderHist(); });
+
+  montarForm(); renderHist();
+})();
+</script>
+</body>
+</html>

@@ -42,4 +42,4 @@ JavaScript puro no navegador, Cloudflare Pages Functions, KV e D1 (SQL), testes 
 
 ## Autoria
 
-Projeto pessoal de **Caíque Lopes**, desenvolvido com apoio de IA e validado na rotina real do atendimento. Não é um produto oficial de nenhuma empresa.
+Projeto pessoal, desenvolvido com apoio de IA e validado na rotina real do atendimento. Não é um produto oficial de nenhuma empresa.

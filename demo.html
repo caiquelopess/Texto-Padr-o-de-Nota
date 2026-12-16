@@ -58,6 +58,27 @@
            padding: 10px 18px; border-radius: 999px; font-size: .88rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
   .toast.on { opacity: 1; }
   footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 28px; font-size: .8rem; color: var(--muted); }
+
+  .hero { background: linear-gradient(160deg, var(--primary) 0%, #14365E 100%); color: #fff; padding: 48px 20px 56px; text-align: center; }
+  .hero .em-uso { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 14px; font-size: .8rem; font-weight: 600; margin-bottom: 18px; }
+  .hero h2 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.15; margin: 0 auto 14px; max-width: 760px; letter-spacing: -.5px; }
+  .hero p { max-width: 640px; margin: 0 auto 26px; font-size: 1.05rem; color: #D6E2EE; }
+  .hero .cta { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; padding: 14px 28px; min-height: 44px; border-radius: var(--r-control); text-decoration: none; transition: background-color 150ms, transform 150ms; }
+  .hero .cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .beneficios { max-width: 1040px; margin: -28px auto 0; padding: 0 20px; display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); position: relative; }
+  @media (max-width: 820px) { .beneficios { grid-template-columns: 1fr; margin-top: -24px; } }
+  .beneficio { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--r-panel); padding: 18px; box-shadow: 0 6px 20px rgba(16,24,40,.08); }
+  .beneficio b { display: block; color: var(--primary); margin-bottom: 4px; }
+  .beneficio span { color: var(--muted); font-size: .92rem; }
+  .vitrine-lista { max-width: 1040px; margin: 28px auto 0; padding: 0 20px; }
+  .vitrine-lista h3 { margin: 0 0 10px; color: var(--primary); }
+  .vitrine-lista ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px 24px; grid-template-columns: repeat(2, 1fr); color: var(--text); }
+  @media (max-width: 820px) { .vitrine-lista ul { grid-template-columns: 1fr; } }
+  .vitrine-lista li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+  .demo-titulo { max-width: 1040px; margin: 36px auto 0; padding: 0 20px; }
+  .demo-titulo h3 { margin: 0; color: var(--primary); }
+  .demo-titulo p { margin: 4px 0 0; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .hero .cta { transition: none; } }
 </style>
 </head>
 <body>
@@ -68,6 +89,35 @@
 <div class="faixa">
   Esta é uma versão de vitrine, com serviços e textos inventados. A ferramenta real fica em um endereço protegido por login.
   <a href="index.html">Voltar ao aviso de mudança de endereço</a>
+</div>
+
+<section class="hero" aria-labelledby="t-hero">
+  <span class="em-uso">Em uso em 3 lojas de Salvador</span>
+  <h2 id="t-hero">Menos digitação. Menos erro. O mesmo padrão em todo atendimento.</h2>
+  <p>O Texto Padrão monta a nota e a agenda do atendimento a partir de um formulário guiado: o atendente preenche, confere e copia. Feito por quem vive o balcão e a ligação todos os dias.</p>
+  <a class="cta" href="#demo">Experimente a demonstração</a>
+</section>
+<div class="beneficios">
+  <div class="beneficio"><b>Texto pronto para copiar</b><span>Escolha o serviço, preencha os campos e o texto sai no padrão, com prévia ao vivo.</span></div>
+  <div class="beneficio"><b>Conferência automática</b><span>Campos obrigatórios, datas, documentos e avisos de regra antes de gerar. Menos retrabalho.</span></div>
+  <div class="beneficio"><b>Pensado para o dia a dia</b><span>Rápido no computador e no celular, com tema claro e escuro, atalhos e pendências com lembrete.</span></div>
+</div>
+<div class="vitrine-lista">
+  <h3>O que vem dentro</h3>
+  <ul>
+    <li>Textos de nota e agenda por tipo de serviço</li>
+    <li>Respostas padronizadas para análises de pendência</li>
+    <li>Calculadora de refaturamento</li>
+    <li>Pendências com prazo e lembretes</li>
+    <li>Histórico dos textos gerados</li>
+    <li>Painel para gestores criarem e publicarem modelos</li>
+    <li>Acesso por login, com perfis de permissão</li>
+    <li>Funciona no celular e respeita "reduzir movimento"</li>
+  </ul>
+</div>
+<div class="demo-titulo" id="demo">
+  <h3>Veja funcionando</h3>
+  <p>Demonstração com serviços e dados inventados. Nada do que você digita sai do seu navegador.</p>
 </div>
 
 <main>
